@@ -57,6 +57,7 @@ export const SEED = {
   },
   settings: {
     siteName: '00000000-0000-4000-8000-0000000000d1',
+    studentLocations: '00000000-0000-4000-8000-0000000000d2',
   },
 } as const;
 

@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import { DEFAULT_STUDENT_LOCATIONS, STUDENT_LOCATIONS_SETTING_KEY } from '../../src/constants/student-locations.ts';
 import { SEED } from './ids.ts';
 
 const PASSWORD = 'admin2026';
@@ -201,6 +202,8 @@ export async function seedFixtures(prisma: PrismaClient, ctx: SeedContext) {
         roll_number: 'SEED-001',
         class_grade: '8',
         school_name: 'UMEED Test School',
+        gender: 'male',
+        location_code: 'paldi',
         status: 'active',
         parent_contact_number: '9876543210',
         area_locality: 'Test Area',
@@ -352,7 +355,17 @@ export async function seedFixtures(prisma: PrismaClient, ctx: SeedContext) {
     },
     update: { value: 'UMEED Children Foundation' },
   });
-  console.log('  [settings] 1');
+
+  await prisma.app_settings.upsert({
+    where: { key: STUDENT_LOCATIONS_SETTING_KEY },
+    create: {
+      id: SEED.settings.studentLocations,
+      key: STUDENT_LOCATIONS_SETTING_KEY,
+      value: JSON.stringify(DEFAULT_STUDENT_LOCATIONS),
+    },
+    update: { value: JSON.stringify(DEFAULT_STUDENT_LOCATIONS) },
+  });
+  console.log('  [settings] site_name + student_locations (Paldi, Chandkheda)');
 
   await prisma.session_assignments.create({
     data: {

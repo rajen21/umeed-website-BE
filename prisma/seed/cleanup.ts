@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client';
+import { STUDENT_LOCATIONS_SETTING_KEY } from '../../src/constants/student-locations.ts';
 import { CORE_USER_IDS, SEED } from './ids.ts';
 
 const SEED_USER_EMAILS = [
@@ -81,7 +82,12 @@ export async function cleanupFixtures(prisma: PrismaClient) {
   });
 
   await prisma.app_settings.deleteMany({
-    where: { OR: [{ id: SEED.settings.siteName }, { key: 'site_name' }] },
+    where: {
+      OR: [
+        { id: { in: [SEED.settings.siteName, SEED.settings.studentLocations] } },
+        { key: { in: ['site_name', STUDENT_LOCATIONS_SETTING_KEY] } },
+      ],
+    },
   });
 }
 

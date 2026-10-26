@@ -27,13 +27,30 @@ export class StudentsController {
         }
     }
 
+    static async getStudentLocations(req: Request, res: Response) {
+        try {
+            const locations = await StudentsService.getStudentLocations();
+            res.json(locations);
+        } catch (error) {
+            console.error(chalk.red('[Students] Get locations error:'), error);
+            res.status(500).json({ error: 'Failed to get student locations' });
+        }
+    }
+
     static async createStudent(req: Request, res: Response) {
         try {
             const student = await StudentsService.createStudent(req.body);
             res.status(201).json(student);
         } catch (error: any) {
             console.error(chalk.red('[Students] Create error:'),  error);
-            if (error.message === 'Name is required') return res.status(400).json({ error: error.message });
+            if (
+                error.message === 'Name is required' ||
+                error.message === 'Gender is required' ||
+                error.message === 'Location is required' ||
+                error.message?.startsWith('Invalid location')
+            ) {
+                return res.status(400).json({ error: error.message });
+            }
             res.status(500).json({ error: 'Failed to create student' });
         }
     }
@@ -45,6 +62,14 @@ export class StudentsController {
         } catch (error: any) {
             console.error(chalk.red('[Students] Update error:'),  error);
             if (error.message === 'Student not found') return res.status(404).json({ error: error.message });
+            if (
+                error.message?.startsWith('Invalid location') ||
+                error.message === 'Gender is required' ||
+                error.message === 'Location is required' ||
+                error.message === 'Name is required'
+            ) {
+                return res.status(400).json({ error: error.message });
+            }
             res.status(500).json({ error: 'Failed to update student' });
         }
     }

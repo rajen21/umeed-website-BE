@@ -8,6 +8,7 @@ import { studentValidators } from '../../validators/students.validator.js';
 const router = Router();
 
 router.get('/', requireAuth, StudentsController.getAllStudents);
+router.get('/locations', requireAuth, StudentsController.getStudentLocations);
 router.get('/:id', requireAuth, StudentsController.getStudentById);
 router.post('/', requireAuth, requireAdmin, validate(studentValidators.create), StudentsController.createStudent);
 router.patch('/:id', requireAuth, requireAdmin, validate(studentValidators.update), StudentsController.updateStudent);
