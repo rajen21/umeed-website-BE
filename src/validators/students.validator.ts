@@ -1,6 +1,11 @@
 import Joi from 'joi';
 
-const optionalString = Joi.string().trim().allow('').optional();
+const optionalString = Joi.string().trim().allow('', null).optional();
+
+const optionalDocuments = Joi.alternatives()
+    .try(Joi.string(), Joi.object(), Joi.array())
+    .allow(null, '')
+    .optional();
 
 export const studentValidators = {
     create: Joi.object({
@@ -35,7 +40,7 @@ export const studentValidators = {
         location: Joi.string().trim().optional(),
         locationCode: Joi.string().trim().optional(),
         location_code: Joi.string().trim().optional(),
-        documents: Joi.alternatives().try(Joi.string(), Joi.object()).optional(),
+        documents: optionalDocuments,
     }).custom((body, helpers) => {
         const name = body.full_name || body.fullName || body.name;
         if (!name || !String(name).trim()) {
@@ -52,7 +57,7 @@ export const studentValidators = {
         name: optionalString,
         fullName: optionalString,
         full_name: optionalString,
-        gender: Joi.string().trim().optional(),
+        gender: Joi.string().trim().allow(null, '').optional(),
         dateOfBirth: optionalString,
         date_of_birth: optionalString,
         schoolName: optionalString,
@@ -80,6 +85,6 @@ export const studentValidators = {
         location: optionalString,
         locationCode: optionalString,
         location_code: optionalString,
-        documents: Joi.alternatives().try(Joi.string(), Joi.object()).optional(),
+        documents: optionalDocuments,
     })
 };

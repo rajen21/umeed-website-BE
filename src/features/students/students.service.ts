@@ -111,14 +111,19 @@ export class StudentsService {
 
         const data: any = {};
         for (const [jsField, dbField] of Object.entries(fields)) {
-            if (dataParams[jsField] !== undefined) {
-                data[dbField] = dataParams[jsField];
+            if (!Object.hasOwn(dataParams, jsField)) continue;
+            const raw = dataParams[jsField];
+            if (dbField === 'gender') {
+                data.gender =
+                    raw === null || raw === '' ? null : String(raw).trim().toLowerCase();
+                continue;
             }
+            if (dbField === 'status' && (raw === null || raw === '')) continue;
+            data[dbField] = raw === null || raw === '' ? null : raw;
         }
 
         if (data.full_name !== undefined) data.name = data.full_name;
         if (data.name !== undefined && data.full_name === undefined) data.full_name = data.name;
-        if (data.gender !== undefined) data.gender = String(data.gender).trim().toLowerCase();
 
         const locationInput =
             dataParams.location_code ?? dataParams.locationCode ?? dataParams.location;
@@ -133,7 +138,7 @@ export class StudentsService {
             data.location_code = resolved;
         }
 
-        if (dataParams.documents !== undefined) {
+        if (Object.hasOwn(dataParams, 'documents')) {
             data.documents =
                 dataParams.documents === null || dataParams.documents === ''
                     ? null
