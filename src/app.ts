@@ -33,14 +33,16 @@ import contentRoutes from './features/content/content.routes.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-const allowedOrigins = process.env.CORS_ALLOWED_ORIGINS?.split(',').map((o) => o.trim());
+const corsFromEnv = process.env.CORS_ALLOWED_ORIGINS?.split(',').map((o) => o.trim()).filter(Boolean) ?? [];
+const frontendUrl = process.env.FRONTEND_URL?.trim();
+const allowedOrigins = [...new Set([...corsFromEnv, ...(frontendUrl ? [frontendUrl] : [])])];
 
 const corsOptions = {
   origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
     if (!origin) {
-      return callback(null, false);
+      return callback(null, true);
     }
-    if (allowedOrigins?.includes(origin)) {
+    if (allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
 

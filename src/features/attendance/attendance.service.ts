@@ -3,6 +3,20 @@ const prisma = prismaInstance!;
 import { v4 as uuidv4 } from 'uuid';
 import { AttendanceStatus } from '@prisma/client';
 
+type AttendanceRow = { status: string; remark: string | null };
+
+function normalizeRemark(remark: string | null | undefined): string | null {
+    if (remark === undefined || remark === null) return null;
+    const trimmed = String(remark).trim();
+    return trimmed === '' ? null : trimmed;
+}
+
+/** Skip DB write when status/remark match what is already stored. */
+function attendanceRowChanged(existing: AttendanceRow, next: { status: string; remark?: string | null }): boolean {
+    if (existing.status !== next.status) return true;
+    return normalizeRemark(existing.remark) !== normalizeRemark(next.remark);
+}
+
 export class AttendanceService {
     // ================= ALIAS HANDLERS =================
     static async getStudentAttendanceAlias(filters: { sessionId?: string; studentId?: string } = {}) {
@@ -53,14 +67,31 @@ export class AttendanceService {
             where: { session_id: data.sessionId, student_id: data.studentId }
         });
 
+        const remark = normalizeRemark(data.remark);
+
         if (existing) {
+            if (!attendanceRowChanged(existing, { status: data.status, remark })) {
+                return true;
+            }
             await prisma.student_attendance.update({
                 where: { id: existing.id },
-                data: { status: data.status as AttendanceStatus, remark: data.remark || null, marked_at: new Date().toISOString(), marked_by: userId }
+                data: {
+                    status: data.status as AttendanceStatus,
+                    remark,
+                    marked_at: new Date().toISOString(),
+                    marked_by: userId,
+                },
             });
         } else {
             await prisma.student_attendance.create({
-                data: { id: uuidv4(), session_id: data.sessionId, student_id: data.studentId, status: data.status as AttendanceStatus, remark: data.remark || null, marked_by: userId }
+                data: {
+                    id: uuidv4(),
+                    session_id: data.sessionId,
+                    student_id: data.studentId,
+                    status: data.status as AttendanceStatus,
+                    remark,
+                    marked_by: userId,
+                },
             });
         }
         return true;
@@ -72,22 +103,107 @@ export class AttendanceService {
         }
 
         await prisma.$transaction(async (tx) => {
-            for (const record of attendanceRecords) {
-                const { studentId, status, remark } = record;
+            const existingRows = await tx.student_attendance.findMany({
+                where: { session_id: sessionId },
+                select: { id: true, student_id: true, status: true, remark: true },
+            });
+            const byStudentId = new Map(existingRows.map((row) => [row.student_id, row]));
 
-                const existing = await tx.student_attendance.findFirst({
-                    where: { session_id: sessionId, student_id: studentId }
-                });
+            for (const record of attendanceRecords) {
+                const { studentId, status, remark: rawRemark } = record;
+                const remark = normalizeRemark(rawRemark);
+                const existing = byStudentId.get(studentId);
 
                 if (existing) {
+                    if (!attendanceRowChanged(existing, { status, remark })) {
+                        continue;
+                    }
                     await tx.student_attendance.update({
                         where: { id: existing.id },
-                        data: { status: status as AttendanceStatus, remark: remark || null, marked_at: new Date().toISOString(), marked_by: userId }
+                        data: {
+                            status: status as AttendanceStatus,
+                            remark,
+                            marked_at: new Date().toISOString(),
+                            marked_by: userId,
+                        },
+                    });
+                    byStudentId.set(studentId, {
+                        ...existing,
+                        status: status as AttendanceStatus,
+                        remark,
                     });
                 } else {
-                    await tx.student_attendance.create({
-                        data: { id: uuidv4(), session_id: sessionId, student_id: studentId, status: status as AttendanceStatus, remark: remark || null, marked_by: userId }
+                    const created = await tx.student_attendance.create({
+                        data: {
+                            id: uuidv4(),
+                            session_id: sessionId,
+                            student_id: studentId,
+                            status: status as AttendanceStatus,
+                            remark,
+                            marked_by: userId,
+                        },
+                        select: { id: true, student_id: true, status: true, remark: true },
                     });
+                    byStudentId.set(studentId, created);
+                }
+            }
+        });
+
+        return true;
+    }
+
+    static async markBulkVolunteerAttendance(
+        sessionId: string,
+        attendanceRecords: { volunteerId: string; status: string; remark?: string | null }[],
+        userId: string
+    ) {
+        if (!sessionId || !Array.isArray(attendanceRecords)) {
+            throw new Error('Session ID and attendance records are required');
+        }
+
+        await prisma.$transaction(async (tx) => {
+            const existingRows = await tx.volunteer_attendance.findMany({
+                where: { session_id: sessionId },
+                select: { id: true, volunteer_id: true, status: true, remark: true },
+            });
+            const byVolunteerId = new Map(existingRows.map((row) => [row.volunteer_id, row]));
+
+            for (const record of attendanceRecords) {
+                const { volunteerId, status, remark: rawRemark } = record;
+                const remark = normalizeRemark(rawRemark);
+                const existing = byVolunteerId.get(volunteerId);
+
+                if (existing) {
+                    if (!attendanceRowChanged(existing, { status, remark })) {
+                        continue;
+                    }
+                    await tx.volunteer_attendance.update({
+                        where: { id: existing.id },
+                        data: {
+                            status: status as AttendanceStatus,
+                            remark,
+                            marked_at: new Date().toISOString(),
+                            marked_by: userId,
+                        },
+                    });
+                    byVolunteerId.set(volunteerId, {
+                        ...existing,
+                        status: status as AttendanceStatus,
+                        remark,
+                    });
+                } else {
+                    const created = await tx.volunteer_attendance.create({
+                        data: {
+                            id: uuidv4(),
+                            session_id: sessionId,
+                            volunteer_id: volunteerId,
+                            status: status as AttendanceStatus,
+                            remark,
+                            marked_by: userId,
+                        },
+                        select: { id: true, volunteer_id: true, status: true, remark: true },
+                    });
+                    byVolunteerId.set(volunteerId, created);
                 }
             }
         });
@@ -113,14 +229,31 @@ export class AttendanceService {
             where: { session_id: data.sessionId, volunteer_id: data.volunteerId }
         });
 
+        const remark = normalizeRemark(data.remark);
+
         if (existing) {
+            if (!attendanceRowChanged(existing, { status: data.status, remark })) {
+                return true;
+            }
             await prisma.volunteer_attendance.update({
                 where: { id: existing.id },
-                data: { status: data.status as AttendanceStatus, remark: data.remark || null, marked_at: new Date().toISOString(), marked_by: userId }
+                data: {
+                    status: data.status as AttendanceStatus,
+                    remark,
+                    marked_at: new Date().toISOString(),
+                    marked_by: userId,
+                },
             });
         } else {
             await prisma.volunteer_attendance.create({
-                data: { id: uuidv4(), session_id: data.sessionId, volunteer_id: data.volunteerId, status: data.status as AttendanceStatus, remark: data.remark || null, marked_by: userId }
+                data: {
+                    id: uuidv4(),
+                    session_id: data.sessionId,
+                    volunteer_id: data.volunteerId,
+                    status: data.status as AttendanceStatus,
+                    remark,
+                    marked_by: userId,
+                },
             });
         }
         return true;

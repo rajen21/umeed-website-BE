@@ -7,18 +7,20 @@ import { attendanceValidators } from '../../validators/attendance.validator.js';
 
 const router = Router();
 
-// Alias Handlers
+// Alias Handlers (frontend table names: /api/student_attendance, /api/volunteer_attendance)
 router.get('/', requireAuth, AttendanceController.getAlias);
 router.post('/', requireAuth, AttendanceController.postAlias);
+router.post('/bulk', requireAuth, AttendanceController.markBulkAlias);
 
 // Student Attendance
 router.get('/students/:sessionId', requireAuth, AttendanceController.getStudentAttendance);
 router.post('/students', requireAuth, validate(attendanceValidators.markStudent), AttendanceController.markStudentAttendance);
-router.post('/students/bulk', requireAuth, requireAdmin, validate(attendanceValidators.bulkMarkStudent), AttendanceController.markBulkStudentAttendance);
+router.post('/students/bulk', requireAuth, validate(attendanceValidators.bulkMarkStudent), AttendanceController.markBulkStudentAttendance);
 
 // Volunteer Attendance
 router.get('/volunteers/:sessionId', requireAuth, AttendanceController.getVolunteerAttendance);
 router.post('/volunteers', requireAuth, validate(attendanceValidators.markVolunteer), AttendanceController.markVolunteerAttendance);
+router.post('/volunteers/bulk', requireAuth, validate(attendanceValidators.bulkMarkVolunteer), AttendanceController.markBulkVolunteerAttendance);
 
 // Session Assignments
 router.get('/assignments/:sessionId', requireAuth, AttendanceController.getSessionAssignments);

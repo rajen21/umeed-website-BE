@@ -52,11 +52,11 @@
 **Steps:** POST `/students` with session_id, student_id, status `present`  
 **Expected:** `201` or update
 
-### ATT-03 · Bulk mark (admin)
+### ATT-03 · Bulk mark (volunteer or admin)
 
-**Pre:** Admin token  
-**Steps:** POST `/students/bulk`  
-**Expected:** Multiple rows updated
+**Pre:** Auth token (volunteer OK)  
+**Steps:** POST `/student_attendance/bulk` with `session_id` + `records[]`  
+**Expected:** Multiple rows updated in one request
 
 ### ATT-04 · Volunteer attendance
 
