@@ -5,6 +5,5 @@ model event_media {
   media_type MediaType @default(image)
   caption    String?
   created_at DateTime? @default(now())
-
   event      events    @relation(fields: [event_id], references: [id], onDelete: Cascade)
 }

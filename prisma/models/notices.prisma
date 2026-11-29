@@ -1,10 +1,5 @@
-enum Visibility {
-  public
-  internal
-}
-
 model notices {
-  id             String    @id @default(uuid())
+  id             String     @id @default(uuid())
   title          String
   description    String?
   date           String?
@@ -14,4 +9,9 @@ model notices {
   created_by     String?
   created_at     DateTime?  @default(now())
   updated_at     DateTime?  @default(now()) @updatedAt
+}
+
+enum Visibility {
+  public
+  internal
 }

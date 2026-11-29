@@ -3,6 +3,5 @@ model user_roles {
   user_id    String
   role       Role      @default(volunteer)
   created_at DateTime? @default(now())
-
   user       users     @relation(fields: [user_id], references: [id], onDelete: Cascade)
 }

@@ -1,5 +1,5 @@
 model volunteer_applications {
-  id                  String    @id @default(uuid())
+  id                  String          @id @default(uuid())
   full_name           String
   email               String
   phone               String?
@@ -14,6 +14,6 @@ model volunteer_applications {
   status              VolunteerStatus @default(pending)
   reviewed_by         String?
   reviewed_at         String?
-  created_at          DateTime? @default(now())
-  updated_at          DateTime? @default(now()) @updatedAt
+  created_at          DateTime?       @default(now())
+  updated_at          DateTime?       @default(now()) @updatedAt
 }
