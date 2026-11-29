@@ -1,8 +1,8 @@
-import Joi from 'joi';
+import Joi from "joi";
 
 export const settingsValidators = {
-    upsert: Joi.object({
-        key: Joi.string().required(),
-        value: Joi.string().required()
-    })
+  upsert: Joi.object({
+    key: Joi.string().required(),
+    value: Joi.string().required(),
+  }),
 };

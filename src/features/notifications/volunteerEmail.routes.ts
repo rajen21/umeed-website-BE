@@ -9,10 +9,10 @@ const router = Router();
 
 router.post(
   "/send-email",
-  requireAuth, 
-  requireAdmin, 
+  requireAuth,
+  requireAdmin,
   validate(sendVolunteerEmailSchema),
-  VolunteerEmailController.sendVolunteerEmail
+  VolunteerEmailController.sendVolunteerEmail,
 );
 
 export default router;

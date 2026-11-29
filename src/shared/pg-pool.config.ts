@@ -1,4 +1,4 @@
-import type { PoolConfig } from 'pg';
+import type { PoolConfig } from "pg";
 
 function isLocalDatabase(connectionString: string): boolean {
   return /localhost|127\.0\.0\.1/.test(connectionString);
@@ -9,8 +9,8 @@ function normalizeConnectionString(connectionString: string): string {
 
   try {
     const url = new URL(connectionString);
-    if (!url.searchParams.has('uselibpqcompat')) {
-      url.searchParams.set('uselibpqcompat', 'true');
+    if (!url.searchParams.has("uselibpqcompat")) {
+      url.searchParams.set("uselibpqcompat", "true");
     }
     return url.toString();
   } catch {

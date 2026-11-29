@@ -1,27 +1,16 @@
-
 import { Request, Response } from "express";
 import { AppsScriptEmailService } from "../notifications/appsScriptEmail.service.js";
 
 export class VolunteerEmailController {
   static async sendVolunteerEmail(
     req: Request,
-    res: Response
+    res: Response,
   ): Promise<Response> {
     try {
-      const {
-        toEmail,
-        toName,
-        loginLink,
-        tempPassword,
-      } = req.body;
+      const { toEmail, toName, loginLink, tempPassword } = req.body;
 
       // Required field validation
-      if (
-        !toEmail ||
-        !toName ||
-        !loginLink ||
-        !tempPassword
-      ) {
+      if (!toEmail || !toName || !loginLink || !tempPassword) {
         return res.status(400).json({
           success: false,
           message: "All fields are required",
@@ -89,19 +78,17 @@ export class VolunteerEmailController {
         });
       }
 
-      const result =
-        await AppsScriptEmailService.sendVolunteerEmail({
-          toEmail: toEmail.trim().toLowerCase(),
-          toName: toName.trim(),
-          loginLink,
-          tempPassword,
-        });
+      const result = await AppsScriptEmailService.sendVolunteerEmail({
+        toEmail: toEmail.trim().toLowerCase(),
+        toName: toName.trim(),
+        loginLink,
+        tempPassword,
+      });
 
       return res.status(200).json({
         success: true,
         message: result.message || "Email sent successfully",
       });
-
     } catch (error) {
       console.error("Volunteer email error:", error);
 
