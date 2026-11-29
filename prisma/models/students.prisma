@@ -1,10 +1,5 @@
-enum StudentStatus {
-  active
-  inactive
-}
-
 model students {
-  id                    String    @id @default(uuid())
+  id                    String                @id @default(uuid())
   name                  String?
   full_name             String
   gender                String?
@@ -18,16 +13,20 @@ model students {
   address               String?
   area                  String?
   area_locality         String?
-  status                StudentStatus @default(active)
+  status                StudentStatus         @default(active)
   notes                 String?
   enrollment_date       String?
   image_url             String?
   roll_number           String?
   location_code         String?
-  documents             String?   // JSON string representation
-  created_at            DateTime? @default(now())
-  updated_at            DateTime? @default(now()) @updatedAt
-
+  documents             String?
+  created_at            DateTime?             @default(now())
+  updated_at            DateTime?             @default(now()) @updatedAt
   session_assignments   session_assignments[]
   student_attendance    student_attendance[]
+}
+
+enum StudentStatus {
+  active
+  inactive
 }

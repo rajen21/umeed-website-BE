@@ -9,6 +9,5 @@ model media {
   size        Int?
   uploaded_by String?
   created_at  DateTime? @default(now())
-
-  event       events?   @relation(fields: [event_id], references: [id], onDelete: SetNull)
+  event       events?   @relation(fields: [event_id], references: [id])
 }
