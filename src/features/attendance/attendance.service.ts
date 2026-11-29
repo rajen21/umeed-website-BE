@@ -336,7 +336,6 @@ export class AttendanceService {
   //   return true;
   // }
 
-
   static async markBulkVolunteerAttendance(
     sessionId: string,
     attendanceRecords: {
@@ -386,11 +385,7 @@ export class AttendanceService {
         }[] = [];
 
         for (const record of attendanceRecords) {
-          const {
-            volunteerId,
-            status,
-            remark: rawRemark,
-          } = record;
+          const { volunteerId, status, remark: rawRemark } = record;
 
           const remark = normalizeRemark(rawRemark);
           const existing = byVolunteerId.get(volunteerId);
