@@ -51,13 +51,13 @@ export class ApplicationsService {
       where: {
         email: email.toLowerCase().trim(),
         status: {
-          notIn: ["inactive", "rejected"]
-        }
+          notIn: ["inactive", "rejected"],
+        },
       },
       select: {
-        id: true
-      }
-    })
+        id: true,
+      },
+    });
     const skills = Array.isArray(skills_subjects)
       ? JSON.stringify(skills_subjects)
       : skills_subjects;
@@ -65,9 +65,10 @@ export class ApplicationsService {
       ? JSON.stringify(preferred_languages)
       : preferred_languages;
 
-
     if (isApplicantExist) {
-      throw new Error("A volunteer application with this email address already exists.")
+      throw new Error(
+        "A volunteer application with this email address already exists.",
+      );
     }
 
     return await prisma.volunteer_applications.create({
