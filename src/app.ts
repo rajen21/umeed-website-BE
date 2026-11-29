@@ -29,6 +29,7 @@ import applicationsRoutes from './features/applications/applications.routes.js';
 import contactRoutes from './features/contact/contact.routes.js';
 import settingsRoutes from './features/settings/settings.routes.js';
 import contentRoutes from './features/content/content.routes.js';
+import notificationRoutes from "./features/notifications/volunteerEmail.routes.js"
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -152,6 +153,7 @@ app.use('/api/volunteer_applications', applicationsRoutes);
 app.use('/api/contact_messages', contactRoutes);
 app.use('/api/app_settings', settingsRoutes);
 app.use('/api/content', contentRoutes);
+app.use('/api/notification', notificationRoutes);
 
 // ==================== ERROR HANDLING ====================
 
