@@ -47,12 +47,28 @@ export class ApplicationsService {
 
     if (!full_name || !email) throw new Error("Name and email are required");
 
+    const isApplicantExist = await prisma.volunteer_applications.findFirst({
+      where: {
+        email: email.toLowerCase().trim(),
+        status: {
+          notIn: ["inactive", "rejected"]
+        }
+      },
+      select: {
+        id: true
+      }
+    })
     const skills = Array.isArray(skills_subjects)
       ? JSON.stringify(skills_subjects)
       : skills_subjects;
     const languages = Array.isArray(preferred_languages)
       ? JSON.stringify(preferred_languages)
       : preferred_languages;
+
+
+    if (isApplicantExist) {
+      throw new Error("A volunteer application with this email address already exists.")
+    }
 
     return await prisma.volunteer_applications.create({
       data: {
