@@ -7,7 +7,22 @@ export const sendVolunteerEmailSchema = Joi.object({
 
   loginLink: Joi.string()
     .uri({ scheme: ["https"] })
-    .hostname()
+    .custom((value, helpers) => {
+      try {
+        const url = new URL(value);
+
+        if (
+          url.hostname !== "www.umeedchildfoundation.in" ||
+          url.pathname !== "/login"
+        ) {
+          return helpers.error("string.uri");
+        }
+
+        return value;
+      } catch {
+        return helpers.error("string.uri");
+      }
+    })
     .required(),
 
   tempPassword: Joi.string().min(8).max(128).required(),
