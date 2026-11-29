@@ -266,6 +266,76 @@ export class AttendanceService {
   //     return true;
   // }
 
+  // static async markBulkVolunteerAttendance(
+  //   sessionId: string,
+  //   attendanceRecords: {
+  //     volunteerId: string;
+  //     status: string;
+  //     remark?: string | null;
+  //   }[],
+  //   userId: string,
+  // ) {
+  //   if (!sessionId || !Array.isArray(attendanceRecords)) {
+  //     throw new Error("Session ID and attendance records are required");
+  //   }
+
+  //   await prisma.$transaction(async (tx) => {
+  //     const existingRows = await tx.volunteer_attendance.findMany({
+  //       where: { session_id: sessionId },
+  //       select: { id: true, volunteer_id: true, status: true, remark: true },
+  //     });
+  //     const byVolunteerId = new Map(
+  //       existingRows.map((row) => [row.volunteer_id, row]),
+  //     );
+
+  //     for (const record of attendanceRecords) {
+  //       const { volunteerId, status, remark: rawRemark } = record;
+  //       const remark = normalizeRemark(rawRemark);
+  //       const existing = byVolunteerId.get(volunteerId);
+
+  //       if (existing) {
+  //         if (!attendanceRowChanged(existing, { status, remark })) {
+  //           continue;
+  //         }
+  //         await tx.volunteer_attendance.update({
+  //           where: { id: existing.id },
+  //           data: {
+  //             status: status as AttendanceStatus,
+  //             remark,
+  //             marked_at: new Date().toISOString(),
+  //             marked_by: userId,
+  //           },
+  //         });
+  //         byVolunteerId.set(volunteerId, {
+  //           ...existing,
+  //           status: status as AttendanceStatus,
+  //           remark,
+  //         });
+  //       } else {
+  //         const created = await tx.volunteer_attendance.create({
+  //           data: {
+  //             id: uuidv4(),
+  //             session_id: sessionId,
+  //             volunteer_id: volunteerId,
+  //             status: status as AttendanceStatus,
+  //             remark,
+  //             marked_by: userId,
+  //           },
+  //           select: {
+  //             id: true,
+  //             volunteer_id: true,
+  //             status: true,
+  //             remark: true,
+  //           },
+  //         });
+  //         byVolunteerId.set(volunteerId, created);
+  //       }
+  //     }
+  //   });
+
+  //   return true;
+  // }
+
   static async markBulkVolunteerAttendance(
     sessionId: string,
     attendanceRecords: {
@@ -279,59 +349,102 @@ export class AttendanceService {
       throw new Error("Session ID and attendance records are required");
     }
 
-    await prisma.$transaction(async (tx) => {
-      const existingRows = await tx.volunteer_attendance.findMany({
-        where: { session_id: sessionId },
-        select: { id: true, volunteer_id: true, status: true, remark: true },
-      });
-      const byVolunteerId = new Map(
-        existingRows.map((row) => [row.volunteer_id, row]),
-      );
+    if (attendanceRecords.length === 0) {
+      return true;
+    }
 
-      for (const record of attendanceRecords) {
-        const { volunteerId, status, remark: rawRemark } = record;
-        const remark = normalizeRemark(rawRemark);
-        const existing = byVolunteerId.get(volunteerId);
+    await prisma.$transaction(
+      async (tx) => {
+        const existingRows = await tx.volunteer_attendance.findMany({
+          where: { session_id: sessionId },
+          select: {
+            id: true,
+            volunteer_id: true,
+            status: true,
+            remark: true,
+          },
+        });
 
-        if (existing) {
-          if (!attendanceRowChanged(existing, { status, remark })) {
-            continue;
-          }
-          await tx.volunteer_attendance.update({
-            where: { id: existing.id },
-            data: {
-              status: status as AttendanceStatus,
-              remark,
-              marked_at: new Date().toISOString(),
-              marked_by: userId,
-            },
-          });
-          byVolunteerId.set(volunteerId, {
-            ...existing,
-            status: status as AttendanceStatus,
-            remark,
-          });
-        } else {
-          const created = await tx.volunteer_attendance.create({
-            data: {
+        const byVolunteerId = new Map(
+          existingRows.map((row) => [row.volunteer_id, row]),
+        );
+
+        const recordsToCreate: {
+          id: string;
+          session_id: string;
+          volunteer_id: string;
+          status: AttendanceStatus;
+          remark: string | null;
+          marked_by: string;
+        }[] = [];
+
+        const recordsToUpdate: {
+          id: string;
+          status: AttendanceStatus;
+          remark: string | null;
+        }[] = [];
+
+        for (const record of attendanceRecords) {
+          const { volunteerId, status, remark: rawRemark } = record;
+
+          const remark = normalizeRemark(rawRemark);
+          const existing = byVolunteerId.get(volunteerId);
+
+          if (!existing) {
+            recordsToCreate.push({
               id: uuidv4(),
               session_id: sessionId,
               volunteer_id: volunteerId,
               status: status as AttendanceStatus,
               remark,
               marked_by: userId,
-            },
-            select: {
-              id: true,
-              volunteer_id: true,
-              status: true,
-              remark: true,
-            },
+            });
+
+            continue;
+          }
+
+          if (!attendanceRowChanged(existing, { status, remark })) {
+            continue;
+          }
+
+          recordsToUpdate.push({
+            id: existing.id,
+            status: status as AttendanceStatus,
+            remark,
           });
-          byVolunteerId.set(volunteerId, created);
         }
-      }
-    });
+
+        // Bulk insert new attendance records
+        if (recordsToCreate.length > 0) {
+          await tx.volunteer_attendance.createMany({
+            data: recordsToCreate,
+          });
+        }
+
+        // Update changed attendance records
+        if (recordsToUpdate.length > 0) {
+          const markedAt = new Date();
+
+          await Promise.all(
+            recordsToUpdate.map((record) =>
+              tx.volunteer_attendance.update({
+                where: { id: record.id },
+                data: {
+                  status: record.status,
+                  remark: record.remark,
+                  marked_at: markedAt,
+                  marked_by: userId,
+                },
+              }),
+            ),
+          );
+        }
+      },
+      {
+        maxWait: 5000,
+        timeout: 15000,
+      },
+    );
 
     return true;
   }
