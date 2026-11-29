@@ -1,25 +1,32 @@
-import type { PrismaClient } from '@prisma/client';
-import { STUDENT_LOCATIONS_SETTING_KEY } from '../../src/constants/student-locations.ts';
-import { CORE_USER_IDS, SEED } from './ids.ts';
+import type { PrismaClient } from "@prisma/client";
+import { STUDENT_LOCATIONS_SETTING_KEY } from "../../src/constants/student-locations.ts";
+import { CORE_USER_IDS, SEED } from "./ids.ts";
 
 const SEED_USER_EMAILS = [
-  'preet@umeed.org',
-  'admin@umeed.org',
-  'volunteer@umeed.org',
-  'pending@seed.umeed.local',
+  "preet@umeed.org",
+  "admin@umeed.org",
+  "volunteer@umeed.org",
+  "pending@seed.umeed.local",
 ];
 
-async function resolveSeedVolunteerIds(prisma: PrismaClient): Promise<string[]> {
+async function resolveSeedVolunteerIds(
+  prisma: PrismaClient,
+): Promise<string[]> {
   const byEmail = await prisma.volunteers.findMany({
     where: {
       OR: SEED_USER_EMAILS.map((email) => ({
-        email: { equals: email, mode: 'insensitive' as const },
+        email: { equals: email, mode: "insensitive" as const },
       })),
     },
     select: { id: true },
   });
 
-  return [...new Set([...Object.values(SEED.volunteers), ...byEmail.map((v) => v.id)])];
+  return [
+    ...new Set([
+      ...Object.values(SEED.volunteers),
+      ...byEmail.map((v) => v.id),
+    ]),
+  ];
 }
 
 export async function cleanupFixtures(prisma: PrismaClient) {
@@ -60,7 +67,9 @@ export async function cleanupFixtures(prisma: PrismaClient) {
   });
 
   await prisma.volunteer_applications.deleteMany({
-    where: { id: { in: [SEED.applications.pending, SEED.applications.rejected] } },
+    where: {
+      id: { in: [SEED.applications.pending, SEED.applications.rejected] },
+    },
   });
 
   await prisma.contact_messages.deleteMany({
@@ -84,8 +93,10 @@ export async function cleanupFixtures(prisma: PrismaClient) {
   await prisma.app_settings.deleteMany({
     where: {
       OR: [
-        { id: { in: [SEED.settings.siteName, SEED.settings.studentLocations] } },
-        { key: { in: ['site_name', STUDENT_LOCATIONS_SETTING_KEY] } },
+        {
+          id: { in: [SEED.settings.siteName, SEED.settings.studentLocations] },
+        },
+        { key: { in: ["site_name", STUDENT_LOCATIONS_SETTING_KEY] } },
       ],
     },
   });
@@ -100,7 +111,7 @@ export async function cleanupAllSeedData(prisma: PrismaClient) {
       OR: [
         { id: { in: CORE_USER_IDS } },
         ...SEED_USER_EMAILS.map((email) => ({
-          email: { equals: email, mode: 'insensitive' as const },
+          email: { equals: email, mode: "insensitive" as const },
         })),
       ],
     },

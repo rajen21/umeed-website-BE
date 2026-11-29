@@ -1,9 +1,9 @@
-import { PrismaClient } from '@prisma/client';
-import { Pool } from 'pg';
-import { PrismaPg } from '@prisma/adapter-pg';
-import chalk from 'chalk';
-import ENV_CONFIG from '../EnvConfig.js';
-import { getPgPoolConfig } from '../shared/pg-pool.config.js';
+import { PrismaClient } from "@prisma/client";
+import { Pool } from "pg";
+import { PrismaPg } from "@prisma/adapter-pg";
+import chalk from "chalk";
+import ENV_CONFIG from "../EnvConfig.js";
+import { getPgPoolConfig } from "../shared/pg-pool.config.js";
 
 const pool = new Pool(getPgPoolConfig(ENV_CONFIG.CONN_URL));
 
@@ -15,7 +15,7 @@ declare global {
 
 const prisma: PrismaClient = global.prisma || new PrismaClient({ adapter });
 
-if (process.env.NODE_ENV !== 'production') {
+if (process.env.NODE_ENV !== "production") {
   global.prisma = prisma;
 }
 
@@ -28,23 +28,22 @@ const connectToDatabase = async () => {
     client.release();
     console.log(chalk.greenBright("Connection made successfully 🚀"));
   } catch (error) {
-    console.error(chalk.red("Error connecting to the database"),  error);
+    console.error(chalk.red("Error connecting to the database"), error);
     process.exit(1);
   }
 };
 
 export async function initializeDatabase() {
-    await connectToDatabase();
-    return prisma;
+  await connectToDatabase();
+  return prisma;
 }
 
 export function getDb() {
-    return prisma;
+  return prisma;
 }
 
 export async function closeDb() {
-    console.log(chalk.yellowBright('[DB] Disconnecting from Neon Database...'));
-    await prisma.$disconnect();
-    await pool.end();
+  console.log(chalk.yellowBright("[DB] Disconnecting from Neon Database..."));
+  await prisma.$disconnect();
+  await pool.end();
 }
-
