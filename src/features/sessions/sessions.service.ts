@@ -18,6 +18,15 @@ export class SessionsService {
     return await prisma.sessions.findMany({
       where,
       orderBy: [{ date: "desc" }, { start_time: "asc" }],
+      include: {
+        session_rsvps: {
+          select: {
+            id: true,
+            response: true,
+            volunteer_id: true,
+          },
+        },
+      },
     });
   }
 
