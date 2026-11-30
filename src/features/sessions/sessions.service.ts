@@ -23,10 +23,10 @@ export class SessionsService {
           select: {
             id: true,
             response: true,
-            volunteer_id: true
-          }
-        }
-      }
+            volunteer_id: true,
+          },
+        },
+      },
     });
   }
 
