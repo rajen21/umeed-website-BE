@@ -8,9 +8,9 @@ RUN npm ci
 
 
 COPY . .
-
+RUN npm run prisma:pull
 # prisma generate does not connect to the DB; placeholder URL satisfies prisma.config.ts
-ENV DATABASE_URL=postgresql://build:build@127.0.0.1:5432/build
+# ENV DATABASE_URL=postgresql://build:build@127.0.0.1:5432/build
 RUN npm run prisma:generate
 
 RUN npm run build
