@@ -154,4 +154,33 @@ export class SessionsService {
 
     return true;
   }
+
+  static async getLatestSessionForDashboard() {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const session = await prisma.sessions.findFirst({
+      where: {
+        session_date: {
+          gte: today,
+        },
+        rsvp_enabled: 1,
+      },
+      select: {
+        id: true,
+        title: true,
+        session_date: true,
+        start_time: true,
+        end_time: true,
+        location: true,
+        session_rsvps: {
+          select: {
+            id: true,
+            response: true,
+          },
+        },
+      },
+    });
+    return session;
+  }
 }

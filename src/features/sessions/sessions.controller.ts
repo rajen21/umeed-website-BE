@@ -28,6 +28,19 @@ export class SessionsController {
     }
   }
 
+  static async getLatestSessionDetails(req: Request, res: Response) {
+    try {
+      const session = await SessionsService.getLatestSessionForDashboard();
+      res.json(session);
+    } catch (error) {
+      console.error(
+        chalk.red("[Sessions] Get Latest Session For Dashboard error:"),
+        error,
+      );
+      res.status(500).json({ error: "Failed to get session" });
+    }
+  }
+
   static async createSession(req: Request, res: Response) {
     try {
       const session = await SessionsService.createSession(
