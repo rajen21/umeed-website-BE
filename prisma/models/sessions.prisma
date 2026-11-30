@@ -1,8 +1,8 @@
 model sessions {
   id                   String                 @id @default(uuid())
   title                String?
-  date                 String
-  session_date         String?
+  date                 DateTime               @db.Date
+  session_date         DateTime?              @db.Date
   start_time           String?
   end_time             String?
   location             String?

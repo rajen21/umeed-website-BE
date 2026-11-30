@@ -8,6 +8,11 @@ import { sessionValidators } from "../../validators/sessions.validator.js";
 const router = Router();
 
 router.get("/", requireAuth, SessionsController.getAllSessions);
+router.get(
+  "/get-latest-session-details",
+  requireAuth,
+  SessionsController.getLatestSessionDetails,
+);
 router.get("/:id", requireAuth, SessionsController.getSessionById);
 router.post(
   "/",
