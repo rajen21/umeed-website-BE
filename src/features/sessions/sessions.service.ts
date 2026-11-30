@@ -173,6 +173,7 @@ export class SessionsService {
         start_time: true,
         end_time: true,
         location: true,
+        rsvp_enabled: true,
         session_rsvps: {
           select: {
             id: true,
