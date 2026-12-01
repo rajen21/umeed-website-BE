@@ -2,6 +2,20 @@ import prismaInstance from "../../db/index.js";
 const prisma = prismaInstance!;
 import { VolunteerStatus } from "@prisma/client";
 import { v4 as uuidv4 } from "uuid";
+import { AppsScriptEmailService } from "../notifications/appsScriptEmail.service.js";
+
+function formatListField(value: string | null): string | null {
+  if (!value) return null;
+  try {
+    const parsed = JSON.parse(value);
+    if (Array.isArray(parsed)) {
+      return parsed.filter(Boolean).join(", ") || null;
+    }
+  } catch {
+    // Plain string value; return as-is
+  }
+  return value;
+}
 
 export class ApplicationsService {
   static async getAllApplications(status?: string) {
@@ -71,7 +85,7 @@ export class ApplicationsService {
       );
     }
 
-    return await prisma.volunteer_applications.create({
+    const createdApplication = await prisma.volunteer_applications.create({
       data: {
         id: uuidv4(),
         full_name,
@@ -88,6 +102,88 @@ export class ApplicationsService {
         status: status as VolunteerStatus,
       },
     });
+
+    await this.notifyAdminsOfNewApplication(createdApplication);
+
+    return createdApplication;
+  }
+
+  private static getAdminNotificationRecipients(): string[] {
+    const configuredEmails = (process.env.ADMIN_NOTIFICATION_EMAIL || "")
+      .split(",")
+      .map((item) => item.trim().toLowerCase())
+      .filter(Boolean);
+
+    return Array.from(new Set(configuredEmails));
+  }
+
+  private static async notifyAdminsOfNewApplication(application: {
+    id: string;
+    full_name: string;
+    email: string;
+    phone: string | null;
+    occupation: string | null;
+    availability: string | null;
+    skills_subjects: string | null;
+    preferred_languages: string | null;
+    motivation: string | null;
+  }): Promise<void> {
+    if (!AppsScriptEmailService.isConfigured()) {
+      console.warn(
+        "[Applications] Skipping admin notification email: APPS_SCRIPT_URL or APPS_SCRIPT_SECRET is not configured",
+      );
+      return;
+    }
+
+    const recipients = this.getAdminNotificationRecipients();
+    if (!recipients.length) {
+      console.warn(
+        "[Applications] Skipping admin notification email: ADMIN_NOTIFICATION_EMAIL is not configured",
+      );
+      return;
+    }
+
+    try {
+      const frontendBaseUrl = (
+        process.env.FRONTEND_URL || "https://www.umeedchildfoundation.in"
+      ).replace(/\/$/, "");
+      const applicationsUrl = `${frontendBaseUrl}/dashboard/applications`;
+
+      const skills = formatListField(application.skills_subjects);
+      const languages = formatListField(application.preferred_languages);
+
+      const results = await Promise.allSettled(
+        recipients.map((toEmail) =>
+          AppsScriptEmailService.sendApplicationNotificationEmail({
+            toEmail,
+            applicantName: application.full_name,
+            applicantEmail: application.email,
+            phone: application.phone,
+            occupation: application.occupation,
+            availability: application.availability,
+            skills,
+            languages,
+            motivation: application.motivation,
+            applicationId: application.id,
+            applicationsUrl,
+          }),
+        ),
+      );
+
+      results.forEach((result, index) => {
+        if (result.status === "rejected") {
+          console.error(
+            `[Applications] Failed to send admin notification email to ${recipients[index]}:`,
+            result.reason,
+          );
+        }
+      });
+    } catch (error) {
+      console.error(
+        "[Applications] Failed to dispatch admin notification email:",
+        error,
+      );
+    }
   }
 
   static async updateApplicationStatus(
