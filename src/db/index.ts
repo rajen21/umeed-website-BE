@@ -5,37 +5,45 @@ import chalk from "chalk";
 import ENV_CONFIG from "../EnvConfig.js";
 import { getPgPoolConfig } from "../shared/pg-pool.config.js";
 
-const pool = new Pool(getPgPoolConfig(ENV_CONFIG.CONN_URL));
+declare global {
+  // Reuse instances during development hot reloads.
+  var prisma: PrismaClient | undefined;
+  var pgPool: Pool | undefined;
+}
+
+const pool =
+  globalThis.pgPool ?? new Pool(getPgPoolConfig(ENV_CONFIG.CONN_URL));
 
 const adapter = new PrismaPg(pool);
 
-declare global {
-  var prisma: PrismaClient | undefined;
-}
-
-const prisma: PrismaClient = global.prisma || new PrismaClient({ adapter });
+const prisma =
+  globalThis.prisma ??
+  new PrismaClient({
+    adapter,
+    log: ["error", "warn"],
+  });
 
 if (process.env.NODE_ENV !== "production") {
-  global.prisma = prisma;
+  globalThis.pgPool = pool;
+  globalThis.prisma = prisma;
 }
 
 export default prisma;
 
-const connectToDatabase = async () => {
-  try {
-    console.log(chalk.blueBright("Making a connection to the database 🔌"));
-    const client = await pool.connect();
-    client.release();
-    console.log(chalk.greenBright("Connection made successfully 🚀"));
-  } catch (error) {
-    console.error(chalk.red("Error connecting to the database"), error);
-    process.exit(1);
-  }
-};
-
 export async function initializeDatabase() {
-  await connectToDatabase();
-  return prisma;
+  try {
+    console.log(chalk.blueBright("[DB] Connecting to PostgreSQL..."));
+
+    await pool.query("SELECT 1");
+
+    console.log(chalk.greenBright("[DB] Database connection successful 🚀"));
+
+    return prisma;
+  } catch (error) {
+    console.error(chalk.red("[DB] Database connection failed"), error);
+
+    throw error;
+  }
 }
 
 export function getDb() {
@@ -43,7 +51,7 @@ export function getDb() {
 }
 
 export async function closeDb() {
-  console.log(chalk.yellowBright("[DB] Disconnecting from Neon Database..."));
+  console.log(chalk.yellowBright("[DB] Disconnecting from PostgreSQL..."));
+
   await prisma.$disconnect();
-  await pool.end();
 }

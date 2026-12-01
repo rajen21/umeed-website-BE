@@ -20,6 +20,7 @@ model volunteers {
   updated_at           DateTime?              @default(now()) @updatedAt
   session_assignments  session_assignments[]
   session_rsvps        session_rsvps[]
+  student_assignments  student_assignments[]
   volunteer_attendance volunteer_attendance[]
   user                 users?                 @relation(fields: [user_id], references: [id])
 }

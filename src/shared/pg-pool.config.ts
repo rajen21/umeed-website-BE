@@ -19,13 +19,14 @@ function normalizeConnectionString(connectionString: string): string {
 }
 
 export function getPgPoolConfig(connectionString: string): PoolConfig {
+  const isLocal = isLocalDatabase(connectionString);
   return {
     connectionString: normalizeConnectionString(connectionString),
-    ...(isLocalDatabase(connectionString)
-      ? {}
-      : { ssl: { rejectUnauthorized: false } }),
-    max: 50,
+    ...(isLocal ? {} : { ssl: { rejectUnauthorized: false } }),
+    max: 10,
     idleTimeoutMillis: 30000,
-    connectionTimeoutMillis: 20000,
+    connectionTimeoutMillis: 10000,
+    keepAlive: true,
+    keepAliveInitialDelayMillis: 10000,
   };
 }

@@ -6,6 +6,7 @@ model student_attendance {
   remark     String?
   marked_at  DateTime?        @default(now())
   marked_by  String?
+  location   String?          @db.VarChar(100)
   session    sessions         @relation(fields: [session_id], references: [id], onDelete: Cascade)
   student    students         @relation(fields: [student_id], references: [id], onDelete: Cascade)
 }
