@@ -249,12 +249,14 @@ export class AttendanceController {
 
   static async getAssigmentByStudent(req: Request, res: Response) {
     try {
-      const studentId = String(req.query.student_id);
+      const rawStudentId = req.query.student_id ?? req.query.studentId;
+      const studentId =
+        typeof rawStudentId === "string" ? rawStudentId.trim() : "";
       if (!studentId) {
-        throw new Error("Missing student id");
+        return res.status(400).json({ error: "Missing student id" });
       }
       const assignment =
-        await AttendanceService.getSessionAssignments(studentId);
+        await AttendanceService.getStudentAssigment(studentId);
       res.json(assignment);
     } catch (error) {
       console.error(
