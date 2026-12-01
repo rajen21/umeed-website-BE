@@ -58,9 +58,9 @@ router.get(
 );
 
 router.get(
-  "/assignments", 
-  requireAuth, 
-  AttendanceController.getAssigmentByStudent
+  "/assignments",
+  requireAuth,
+  AttendanceController.getAssigmentByStudent,
 );
 
 router.post(
