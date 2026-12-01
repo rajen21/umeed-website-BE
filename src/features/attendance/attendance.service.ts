@@ -517,9 +517,13 @@ export class AttendanceService {
   }
 
   static async getStudentAssigment(studentId: string) {
-    return await prisma.session_assignments.findFirst({
+    return await prisma.session_assignments.findMany({
       where: {
         student_id: studentId,
+      },
+      include: {
+        volunteer: { select: { name: true } },
+        student: { select: { full_name: true } },
       },
     });
   }
