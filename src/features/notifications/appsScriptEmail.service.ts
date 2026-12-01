@@ -5,6 +5,20 @@ interface VolunteerEmailPayload {
   tempPassword: string;
 }
 
+export interface ApplicationNotificationPayload {
+  toEmail: string;
+  applicantName: string;
+  applicantEmail: string;
+  phone?: string | null;
+  occupation?: string | null;
+  availability?: string | null;
+  skills?: string | null;
+  languages?: string | null;
+  motivation?: string | null;
+  applicationId: string;
+  applicationsUrl: string;
+}
+
 interface AppsScriptResponse {
   success: boolean;
   error: string;
@@ -12,6 +26,12 @@ interface AppsScriptResponse {
 }
 
 export class AppsScriptEmailService {
+  static isConfigured(): boolean {
+    return Boolean(
+      process.env.APPS_SCRIPT_URL && process.env.APPS_SCRIPT_SECRET,
+    );
+  }
+
   private static getConfig() {
     const url = process.env.APPS_SCRIPT_URL;
     const secret = process.env.APPS_SCRIPT_SECRET;
@@ -23,14 +43,10 @@ export class AppsScriptEmailService {
     return { url, secret };
   }
 
-  static async sendVolunteerEmail(
-    payload: VolunteerEmailPayload,
+  private static async postToAppsScript(
+    payload: Record<string, unknown>,
   ): Promise<AppsScriptResponse> {
     const { url, secret } = this.getConfig();
-
-    if (!url || !secret) {
-      throw new Error("Apps Script environment variables are missing");
-    }
 
     const controller = new AbortController();
 
@@ -46,7 +62,6 @@ export class AppsScriptEmailService {
         },
         body: JSON.stringify({
           secret,
-          action: "send",
           ...payload,
         }),
         signal: controller.signal,
@@ -70,28 +85,11 @@ export class AppsScriptEmailService {
         throw new Error(
           `Apps Script returned non-JSON response. HTTP ${response.status}: ${responseText.slice(0, 500)}`,
         );
-        // console.error(
-        //   "Invalid response from Google Apps Script:",
-        //   response.status,
-        //   response.headers.get("content-type")
-        // );
-
-        // throw new Error(
-        //   "Google Apps Script returned an invalid response"
-        // );
       }
 
       if (!response.ok || result.success !== true) {
         throw new Error(
           `Apps Script HTTP error ${response.status}: ${result.error || responseText}`,
-        );
-        // throw new Error(
-        //   result.message || "Google Apps Script email failed"
-        // );
-      }
-      if (result.success !== true) {
-        throw new Error(
-          `Apps Script rejected request: ${result.error || "Unknown Apps Script error"}`,
         );
       }
 
@@ -109,5 +107,24 @@ export class AppsScriptEmailService {
     } finally {
       clearTimeout(timeout);
     }
+  }
+
+  static async sendVolunteerEmail(
+    payload: VolunteerEmailPayload,
+  ): Promise<AppsScriptResponse> {
+    return this.postToAppsScript({
+      action: "send",
+      ...payload,
+    });
+  }
+
+  static async sendApplicationNotificationEmail(
+    payload: ApplicationNotificationPayload,
+  ): Promise<AppsScriptResponse> {
+    return this.postToAppsScript({
+      action: "notifyApplication",
+      subject: `New Volunteer Application: ${payload.applicantName}`,
+      ...payload,
+    });
   }
 }
