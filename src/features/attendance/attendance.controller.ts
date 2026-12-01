@@ -247,6 +247,24 @@ export class AttendanceController {
     }
   }
 
+  static async getAssigmentByStudent(req: Request, res: Response) {
+    try {
+      const studentId = String(req.query.student_id);
+      if (!studentId) {
+        throw new Error("Missing student id");
+      }
+      const assignment =
+        await AttendanceService.getSessionAssignments(studentId);
+      res.json(assignment);
+    } catch (error) {
+      console.error(
+        chalk.red("[Attendance] Get student assignments error:"),
+        error,
+      );
+      res.status(500).json({ error: "Failed to get student assignments" });
+    }
+  }
+
   static async createSessionAssignment(req: Request, res: Response) {
     try {
       const assignment = await AttendanceService.createSessionAssignment(

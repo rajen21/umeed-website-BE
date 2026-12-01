@@ -516,6 +516,14 @@ export class AttendanceService {
     });
   }
 
+  static async getStudentAssigment(studentId: string) {
+    return await prisma.session_assignments.findFirst({
+      where: {
+        student_id: studentId,
+      },
+    });
+  }
+
   static async createSessionAssignment(data: {
     sessionId: string;
     volunteerId: string;
