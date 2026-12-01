@@ -23,6 +23,7 @@ model students {
   created_at            DateTime?             @default(now())
   updated_at            DateTime?             @default(now()) @updatedAt
   session_assignments   session_assignments[]
+  student_assignments   student_assignments[]
   student_attendance    student_attendance[]
 }
 
