@@ -255,8 +255,7 @@ export class AttendanceController {
       if (!studentId) {
         return res.status(400).json({ error: "Missing student id" });
       }
-      const assignment =
-        await AttendanceService.getStudentAssigment(studentId);
+      const assignment = await AttendanceService.getStudentAssigment(studentId);
       res.json(assignment);
     } catch (error) {
       console.error(
