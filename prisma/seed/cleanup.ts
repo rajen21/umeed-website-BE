@@ -60,9 +60,13 @@ export async function cleanupFixtures(prisma: PrismaClient) {
     },
   });
 
-  await prisma.session_assignments.deleteMany({
+  await prisma.student_assignments.deleteMany({
     where: {
-      OR: [{ id: SEED.assignments.one }, { session_id: { in: sessionIds } }],
+      OR: [
+        { id: SEED.assignments.one },
+        { session_id: { in: sessionIds } },
+        { student_id: { in: studentIds } },
+      ],
     },
   });
 

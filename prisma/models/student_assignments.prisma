@@ -8,8 +8,11 @@ model student_assignments {
   notes        String?
   status       String?    @default("assigned") @db.VarChar(20)
   created_at   DateTime?  @default(now()) @db.Timestamp(6)
+  session_id   String?
+  sessions     sessions?  @relation(fields: [session_id], references: [id], onDelete: SetNull)
   students     students   @relation(fields: [student_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
   volunteers   volunteers @relation(fields: [volunteer_id], references: [id], onUpdate: NoAction)
 
   @@unique([student_id, session_date])
+  @@index([session_id])
 }

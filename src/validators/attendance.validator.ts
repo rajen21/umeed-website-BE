@@ -168,6 +168,12 @@ export const attendanceValidators = {
     volunteer_id: Joi.string().optional(),
     studentId: Joi.string().optional(),
     student_id: Joi.string().optional(),
+    sessionDate: Joi.alternatives().try(Joi.date(), Joi.string()).optional(),
+    session_date: Joi.alternatives().try(Joi.date(), Joi.string()).optional(),
+    subject: Joi.string().trim().max(100).allow("", null).optional(),
+    topic: Joi.string().trim().max(255).allow("", null).optional(),
+    notes: Joi.string().trim().allow("", null).optional(),
+    status: Joi.string().trim().max(20).allow("", null).optional(),
   }).custom((body, helpers) => {
     const sessionId = normalizeSessionId(body);
     const volunteerId = body.volunteerId || body.volunteer_id;
@@ -177,6 +183,33 @@ export const attendanceValidators = {
         message: "sessionId, volunteerId, and studentId are required",
       });
     }
-    return { sessionId, volunteerId, studentId };
+    return {
+      sessionId,
+      volunteerId,
+      studentId,
+      sessionDate: body.sessionDate ?? body.session_date,
+      subject: body.subject,
+      topic: body.topic,
+      notes: body.notes,
+      status: body.status,
+    };
+  }),
+
+  updateAssignment: Joi.object({
+    volunteerId: Joi.string().optional(),
+    volunteer_id: Joi.string().optional(),
+    subject: Joi.string().trim().max(100).allow("", null).optional(),
+    topic: Joi.string().trim().max(255).allow("", null).optional(),
+    notes: Joi.string().trim().allow("", null).optional(),
+    status: Joi.string().trim().max(20).allow("", null).optional(),
+  }).custom((body) => {
+    const volunteerId = body.volunteerId || body.volunteer_id;
+    return {
+      ...(volunteerId ? { volunteerId } : {}),
+      ...(body.subject !== undefined ? { subject: body.subject } : {}),
+      ...(body.topic !== undefined ? { topic: body.topic } : {}),
+      ...(body.notes !== undefined ? { notes: body.notes } : {}),
+      ...(body.status !== undefined ? { status: body.status } : {}),
+    };
   }),
 };
