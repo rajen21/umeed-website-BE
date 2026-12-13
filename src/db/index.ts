@@ -14,6 +14,13 @@ declare global {
 const pool =
   globalThis.pgPool ?? new Pool(getPgPoolConfig(ENV_CONFIG.CONN_URL));
 
+// Prevent idle client errors (e.g. cloud NAT / DB restarts) from crashing Node.
+if (pool.listenerCount("error") === 0) {
+  pool.on("error", (error) => {
+    console.error(chalk.red("[DB] Idle PostgreSQL pool error:"), error);
+  });
+}
+
 const adapter = new PrismaPg(pool);
 
 const prisma =
@@ -54,4 +61,5 @@ export async function closeDb() {
   console.log(chalk.yellowBright("[DB] Disconnecting from PostgreSQL..."));
 
   await prisma.$disconnect();
+  await pool.end();
 }
