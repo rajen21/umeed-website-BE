@@ -1,6 +1,6 @@
-import prismaInstance from "../../db/index.js";
+import prismaInstance from '../../db/index.js';
 const prisma = prismaInstance!;
-import { v4 as uuidv4 } from "uuid";
+import { v4 as uuidv4 } from 'uuid';
 
 export class SettingsService {
   static async getAllSettings() {
@@ -8,7 +8,7 @@ export class SettingsService {
   }
 
   static async upsertSetting(key: string, value: string) {
-    if (!key) throw new Error("Key is required");
+    if (!key) throw new Error('Key is required');
 
     const existing = await prisma.app_settings.findUnique({
       where: { key },

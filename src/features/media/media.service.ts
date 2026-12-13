@@ -1,10 +1,7 @@
-import prismaInstance from "../../db/index.js";
+import prismaInstance from '../../db/index.js';
 const prisma = prismaInstance!;
-import { v4 as uuidv4 } from "uuid";
-import {
-  uploadFileToCloudinary,
-  deleteFileFromCloudinary,
-} from "../../utils/cloudinary.js";
+import { v4 as uuidv4 } from 'uuid';
+import { uploadFileToCloudinary, deleteFileFromCloudinary } from '../../utils/cloudinary.js';
 
 export class MediaService {
   static async getAllMedia(eventId?: string) {
@@ -15,17 +12,17 @@ export class MediaService {
 
     return await prisma.media.findMany({
       where,
-      orderBy: { created_at: "desc" },
+      orderBy: { created_at: 'desc' },
     });
   }
 
   static async uploadMedia(fileData: any, bodyData: any, userId: string) {
     if (!fileData) {
-      throw new Error("No file uploaded");
+      throw new Error('No file uploaded');
     }
 
     const { eventId, caption, folder } = bodyData;
-    const type = fileData.mimetype.startsWith("video/") ? "video" : "image";
+    const type = fileData.mimetype.startsWith('video/') ? 'video' : 'image';
 
     // Upload directly to Cloudinary from buffer
     const url = await uploadFileToCloudinary(
@@ -71,7 +68,7 @@ export class MediaService {
     });
 
     if (!existing) {
-      throw new Error("Media not found");
+      throw new Error('Media not found');
     }
 
     // Delete from Cloudinary (skips gracefully for legacy URLs)
@@ -79,7 +76,7 @@ export class MediaService {
       try {
         await deleteFileFromCloudinary(existing.url);
       } catch (err) {
-        console.warn("Could not delete file from Cloudinary:", err);
+        console.warn('Could not delete file from Cloudinary:', err);
       }
     }
 

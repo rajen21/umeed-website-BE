@@ -1,5 +1,5 @@
-import { v2 as cloudinary, type UploadApiResponse } from "cloudinary";
-import { v4 as uuidv4 } from "uuid";
+import { v2 as cloudinary, type UploadApiResponse } from 'cloudinary';
+import { v4 as uuidv4 } from 'uuid';
 
 let configured = false;
 
@@ -7,17 +7,17 @@ function readEnvVar(name: string): string | undefined {
   const raw = process.env[name]?.trim();
   if (!raw) return undefined;
   // Strip accidental surrounding quotes from copied .env / dashboard values
-  return raw.replace(/^(['"])(.*)\1$/, "$2").trim() || undefined;
+  return raw.replace(/^(['"])(.*)\1$/, '$2').trim() || undefined;
 }
 
 /** Lazily configure Cloudinary so Docker/CI builds succeed without runtime credentials. */
 function ensureCloudinaryConfigured(): void {
   if (configured) return;
 
-  const cloudName = readEnvVar("CLOUDINARY_CLOUD_NAME");
-  const apiKey = readEnvVar("CLOUDINARY_API_KEY");
-  const apiSecret = readEnvVar("CLOUDINARY_API_SECRET");
-  const cloudinaryUrl = readEnvVar("CLOUDINARY_URL");
+  const cloudName = readEnvVar('CLOUDINARY_CLOUD_NAME');
+  const apiKey = readEnvVar('CLOUDINARY_API_KEY');
+  const apiSecret = readEnvVar('CLOUDINARY_API_SECRET');
+  const cloudinaryUrl = readEnvVar('CLOUDINARY_URL');
 
   if (cloudName && apiKey && apiSecret) {
     cloudinary.config({
@@ -40,23 +40,21 @@ function ensureCloudinaryConfigured(): void {
   }
 
   throw new Error(
-    "Cloudinary configuration is missing. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET (or CLOUDINARY_URL).",
+    'Cloudinary configuration is missing. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET (or CLOUDINARY_URL).',
   );
 }
 
-type CloudinaryResourceType = "image" | "video" | "raw";
+type CloudinaryResourceType = 'image' | 'video' | 'raw';
 
 function resolveResourceType(mimeType: string): CloudinaryResourceType {
-  if (mimeType.startsWith("video/")) return "video";
-  if (mimeType.startsWith("image/")) return "image";
-  return "raw";
+  if (mimeType.startsWith('video/')) return 'video';
+  if (mimeType.startsWith('image/')) return 'image';
+  return 'raw';
 }
 
 function sanitizeFolder(folder: string): string {
-  const cleaned = folder
-    .replace(/[^a-zA-Z0-9/_-]/g, "")
-    .replace(/^\/+|\/+$/g, "");
-  return cleaned || "umeed/uploads";
+  const cleaned = folder.replace(/[^a-zA-Z0-9/_-]/g, '').replace(/^\/+|\/+$/g, '');
+  return cleaned || 'umeed/uploads';
 }
 
 /**
@@ -66,16 +64,16 @@ export async function uploadFileToCloudinary(
   fileBuffer: Buffer,
   fileName: string,
   mimeType: string,
-  folder: string = process.env.CLOUDINARY_FOLDER || "umeed/uploads",
+  folder: string = process.env.CLOUDINARY_FOLDER || 'umeed/uploads',
 ): Promise<string> {
   ensureCloudinaryConfigured();
 
   const resourceType = resolveResourceType(mimeType);
   const safeFolder = sanitizeFolder(folder);
-  const dotIdx = fileName.lastIndexOf(".");
-  const ext = dotIdx > 0 ? fileName.slice(dotIdx) : "";
+  const dotIdx = fileName.lastIndexOf('.');
+  const ext = dotIdx > 0 ? fileName.slice(dotIdx) : '';
   // Raw assets (e.g. PDFs) keep their extension in public_id so Cloudinary serves the proper filename/extension.
-  const publicId = resourceType === "raw" ? `${uuidv4()}${ext}` : uuidv4();
+  const publicId = resourceType === 'raw' ? `${uuidv4()}${ext}` : uuidv4();
 
   const result = await new Promise<UploadApiResponse>((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
@@ -91,7 +89,7 @@ export async function uploadFileToCloudinary(
           return;
         }
         if (!uploadResult?.secure_url) {
-          reject(new Error("Cloudinary upload returned no URL"));
+          reject(new Error('Cloudinary upload returned no URL'));
           return;
         }
         resolve(uploadResult);
@@ -112,7 +110,7 @@ function parseCloudinaryUrl(
 ): { resourceType: CloudinaryResourceType; publicId: string } | null {
   try {
     const parsed = new URL(fileUrl);
-    if (!parsed.hostname.endsWith("res.cloudinary.com")) {
+    if (!parsed.hostname.endsWith('res.cloudinary.com')) {
       return null;
     }
 
@@ -120,9 +118,7 @@ function parseCloudinaryUrl(
     const match = parsed.pathname.match(
       /^\/[^/]+\/(image|video|raw)\/upload\/(?:.*\/)?v\d+\/(.+)$/,
     );
-    const fallbackMatch = parsed.pathname.match(
-      /^\/[^/]+\/(image|video|raw)\/upload\/(.+)$/,
-    );
+    const fallbackMatch = parsed.pathname.match(/^\/[^/]+\/(image|video|raw)\/upload\/(.+)$/);
     const hit = match ?? fallbackMatch;
     if (!hit) return null;
 
@@ -130,8 +126,7 @@ function parseCloudinaryUrl(
     const rawPath = decodeURIComponent(hit[2]);
     // For image/video assets, Cloudinary public_id excludes the trailing format extension.
     // For raw assets, public_id includes the extension we uploaded with.
-    const publicId =
-      resourceType === "raw" ? rawPath : rawPath.replace(/\.[^/.]+$/, "");
+    const publicId = resourceType === 'raw' ? rawPath : rawPath.replace(/\.[^/.]+$/, '');
 
     return publicId ? { resourceType, publicId } : null;
   } catch {
@@ -143,14 +138,10 @@ function parseCloudinaryUrl(
  * Deletes a file from Cloudinary using its public URL.
  * Gracefully returns false for legacy non-Cloudinary URLs (e.g. older S3 URLs).
  */
-export async function deleteFileFromCloudinary(
-  fileUrl: string,
-): Promise<boolean> {
+export async function deleteFileFromCloudinary(fileUrl: string): Promise<boolean> {
   const parsed = parseCloudinaryUrl(fileUrl);
   if (!parsed) {
-    console.warn(
-      "File URL is not a recognized Cloudinary URL; skipping remote delete.",
-    );
+    console.warn('File URL is not a recognized Cloudinary URL; skipping remote delete.');
     return false;
   }
 
@@ -161,5 +152,5 @@ export async function deleteFileFromCloudinary(
     invalidate: true,
   });
 
-  return res.result === "ok" || res.result === "not found";
+  return res.result === 'ok' || res.result === 'not found';
 }

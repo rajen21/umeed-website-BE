@@ -1,15 +1,12 @@
-import prismaInstance from "../../db/index.js";
+import prismaInstance from '../../db/index.js';
 const prisma = prismaInstance!;
-import { v4 as uuidv4 } from "uuid";
+import { v4 as uuidv4 } from 'uuid';
 
 export class SessionsService {
   static async getAllSessions(filters: { date?: string; status?: string }) {
     const where: any = {};
     if (filters.date) {
-      where.OR = [
-        { date: String(filters.date) },
-        { session_date: String(filters.date) },
-      ];
+      where.OR = [{ date: String(filters.date) }, { session_date: String(filters.date) }];
     }
     if (filters.status) {
       where.status = String(filters.status);
@@ -17,7 +14,7 @@ export class SessionsService {
 
     return await prisma.sessions.findMany({
       where,
-      orderBy: [{ date: "desc" }, { start_time: "asc" }],
+      orderBy: [{ date: 'desc' }, { start_time: 'asc' }],
       include: {
         session_rsvps: {
           select: {
@@ -36,7 +33,7 @@ export class SessionsService {
     });
 
     if (!session) {
-      throw new Error("Session not found");
+      throw new Error('Session not found');
     }
 
     const assignments = await prisma.student_assignments.findMany({
@@ -81,7 +78,7 @@ export class SessionsService {
     const resolvedRsvpEnabled = rsvp_enabled ?? rsvpEnabled;
 
     if (!resolvedDate) {
-      throw new Error("Date is required");
+      throw new Error('Date is required');
     }
 
     return await prisma.sessions.create({
@@ -94,7 +91,7 @@ export class SessionsService {
         end_time: resolvedEndTime || null,
         location: location || null,
         notes: notes || null,
-        status: status || "scheduled",
+        status: status || 'scheduled',
         rsvp_enabled: resolvedRsvpEnabled ? 1 : 0,
         created_by: userId,
       },
@@ -107,21 +104,21 @@ export class SessionsService {
     });
 
     if (!existing) {
-      throw new Error("Session not found");
+      throw new Error('Session not found');
     }
 
     const fields: Record<string, string> = {
-      title: "title",
-      date: "date",
-      session_date: "session_date",
-      sessionDate: "session_date",
-      start_time: "start_time",
-      startTime: "start_time",
-      end_time: "end_time",
-      endTime: "end_time",
-      location: "location",
-      notes: "notes",
-      status: "status",
+      title: 'title',
+      date: 'date',
+      session_date: 'session_date',
+      sessionDate: 'session_date',
+      start_time: 'start_time',
+      startTime: 'start_time',
+      end_time: 'end_time',
+      endTime: 'end_time',
+      location: 'location',
+      notes: 'notes',
+      status: 'status',
     };
 
     const data: any = {};
@@ -132,8 +129,7 @@ export class SessionsService {
       }
     }
 
-    const resolvedRsvpEnabled =
-      dataParams.rsvp_enabled ?? dataParams.rsvpEnabled;
+    const resolvedRsvpEnabled = dataParams.rsvp_enabled ?? dataParams.rsvpEnabled;
     if (resolvedRsvpEnabled !== undefined) {
       data.rsvp_enabled = resolvedRsvpEnabled ? 1 : 0;
     }
@@ -154,7 +150,7 @@ export class SessionsService {
     });
 
     if (!existing) {
-      throw new Error("Session not found");
+      throw new Error('Session not found');
     }
 
     await prisma.sessions.delete({

@@ -4,367 +4,367 @@
  * Defines the OpenAPI 3.0 specification for UMEED Backend API
  */
 
-import swaggerJsdoc from "swagger-jsdoc";
+import swaggerJsdoc from 'swagger-jsdoc';
 
 const options: swaggerJsdoc.Options = {
   definition: {
-    openapi: "3.0.0",
+    openapi: '3.0.0',
     info: {
-      title: "UMEED Children Foundation API",
-      version: "1.0.0",
-      description: "REST API for UMEED Children Foundation management system",
+      title: 'UMEED Children Foundation API',
+      version: '1.0.0',
+      description: 'REST API for UMEED Children Foundation management system',
       contact: {
-        name: "UMEED Development Team",
-        email: "dev@umeed.org",
+        name: 'UMEED Development Team',
+        email: 'dev@umeed.org',
       },
     },
     servers: [
       {
-        url: "http://localhost:3001",
-        description: "Development server",
+        url: 'http://localhost:3001',
+        description: 'Development server',
       },
     ],
     components: {
       securitySchemes: {
         bearerAuth: {
-          type: "http",
-          scheme: "bearer",
-          bearerFormat: "JWT",
-          description: "Enter your JWT token",
+          type: 'http',
+          scheme: 'bearer',
+          bearerFormat: 'JWT',
+          description: 'Enter your JWT token',
         },
       },
       schemas: {
         Error: {
-          type: "object",
+          type: 'object',
           properties: {
             error: {
-              type: "string",
-              description: "Error message",
+              type: 'string',
+              description: 'Error message',
             },
           },
         },
         User: {
-          type: "object",
+          type: 'object',
           properties: {
-            id: { type: "string", format: "uuid" },
-            email: { type: "string", format: "email" },
-            fullName: { type: "string" },
+            id: { type: 'string', format: 'uuid' },
+            email: { type: 'string', format: 'email' },
+            fullName: { type: 'string' },
             role: {
-              type: "string",
-              enum: ["super_admin", "admin", "volunteer"],
+              type: 'string',
+              enum: ['super_admin', 'admin', 'volunteer'],
             },
-            avatarUrl: { type: "string", nullable: true },
-            volunteerId: { type: "string", nullable: true },
-            volunteerStatus: { type: "string", nullable: true },
+            avatarUrl: { type: 'string', nullable: true },
+            volunteerId: { type: 'string', nullable: true },
+            volunteerStatus: { type: 'string', nullable: true },
           },
         },
         Student: {
-          type: "object",
+          type: 'object',
           properties: {
-            id: { type: "string" },
-            name: { type: "string" },
-            full_name: { type: "string" },
-            gender: { type: "string", enum: ["male", "female", "other"] },
-            date_of_birth: { type: "string", format: "date" },
-            school_name: { type: "string" },
-            class_grade: { type: "string" },
-            parent_name: { type: "string" },
-            parent_contact_number: { type: "string" },
-            address: { type: "string" },
-            area: { type: "string" },
-            status: { type: "string", enum: ["active", "inactive"] },
-            image_url: { type: "string", nullable: true },
-            created_at: { type: "string", format: "date-time" },
+            id: { type: 'string' },
+            name: { type: 'string' },
+            full_name: { type: 'string' },
+            gender: { type: 'string', enum: ['male', 'female', 'other'] },
+            date_of_birth: { type: 'string', format: 'date' },
+            school_name: { type: 'string' },
+            class_grade: { type: 'string' },
+            parent_name: { type: 'string' },
+            parent_contact_number: { type: 'string' },
+            address: { type: 'string' },
+            area: { type: 'string' },
+            status: { type: 'string', enum: ['active', 'inactive'] },
+            image_url: { type: 'string', nullable: true },
+            created_at: { type: 'string', format: 'date-time' },
           },
         },
         Volunteer: {
-          type: "object",
+          type: 'object',
           properties: {
-            id: { type: "string", format: "uuid" },
-            volunteer_id: { type: "string" },
-            name: { type: "string" },
-            email: { type: "string", format: "email" },
-            phone: { type: "string" },
-            age: { type: "integer" },
-            gender: { type: "string" },
-            address: { type: "string" },
-            occupation: { type: "string" },
-            skills: { type: "string" },
-            status: { type: "string", enum: ["pending", "active", "inactive"] },
-            created_at: { type: "string", format: "date-time" },
+            id: { type: 'string', format: 'uuid' },
+            volunteer_id: { type: 'string' },
+            name: { type: 'string' },
+            email: { type: 'string', format: 'email' },
+            phone: { type: 'string' },
+            age: { type: 'integer' },
+            gender: { type: 'string' },
+            address: { type: 'string' },
+            occupation: { type: 'string' },
+            skills: { type: 'string' },
+            status: { type: 'string', enum: ['pending', 'active', 'inactive'] },
+            created_at: { type: 'string', format: 'date-time' },
           },
         },
         Session: {
-          type: "object",
+          type: 'object',
           properties: {
-            id: { type: "string", format: "uuid" },
-            title: { type: "string" },
-            date: { type: "string", format: "date" },
-            start_time: { type: "string" },
-            end_time: { type: "string" },
-            location: { type: "string" },
+            id: { type: 'string', format: 'uuid' },
+            title: { type: 'string' },
+            date: { type: 'string', format: 'date' },
+            start_time: { type: 'string' },
+            end_time: { type: 'string' },
+            location: { type: 'string' },
             status: {
-              type: "string",
-              enum: ["scheduled", "completed", "cancelled"],
+              type: 'string',
+              enum: ['scheduled', 'completed', 'cancelled'],
             },
-            notes: { type: "string" },
-            created_at: { type: "string", format: "date-time" },
+            notes: { type: 'string' },
+            created_at: { type: 'string', format: 'date-time' },
           },
         },
         Notice: {
-          type: "object",
+          type: 'object',
           properties: {
-            id: { type: "string", format: "uuid" },
-            title: { type: "string" },
-            description: { type: "string" },
-            date: { type: "string", format: "date" },
-            visibility: { type: "string", enum: ["public", "internal"] },
-            attachment_url: { type: "string", nullable: true },
-            created_at: { type: "string", format: "date-time" },
+            id: { type: 'string', format: 'uuid' },
+            title: { type: 'string' },
+            description: { type: 'string' },
+            date: { type: 'string', format: 'date' },
+            visibility: { type: 'string', enum: ['public', 'internal'] },
+            attachment_url: { type: 'string', nullable: true },
+            created_at: { type: 'string', format: 'date-time' },
           },
         },
         Event: {
-          type: "object",
+          type: 'object',
           properties: {
-            id: { type: "string", format: "uuid" },
-            title: { type: "string" },
-            description: { type: "string" },
-            date: { type: "string", format: "date" },
-            location: { type: "string" },
-            tags: { type: "string" },
-            created_at: { type: "string", format: "date-time" },
+            id: { type: 'string', format: 'uuid' },
+            title: { type: 'string' },
+            description: { type: 'string' },
+            date: { type: 'string', format: 'date' },
+            location: { type: 'string' },
+            tags: { type: 'string' },
+            created_at: { type: 'string', format: 'date-time' },
           },
         },
       },
     },
     tags: [
       {
-        name: "Authentication",
-        description: "User authentication and profile management",
+        name: 'Authentication',
+        description: 'User authentication and profile management',
       },
-      { name: "Students", description: "Student management operations" },
-      { name: "Volunteers", description: "Volunteer management operations" },
-      { name: "Sessions", description: "Session scheduling and management" },
+      { name: 'Students', description: 'Student management operations' },
+      { name: 'Volunteers', description: 'Volunteer management operations' },
+      { name: 'Sessions', description: 'Session scheduling and management' },
       {
-        name: "Attendance",
-        description: "Attendance tracking for students and volunteers",
+        name: 'Attendance',
+        description: 'Attendance tracking for students and volunteers',
       },
-      { name: "Notices", description: "Notice and announcement management" },
-      { name: "Events", description: "Event management" },
-      { name: "Media", description: "File upload and media management" },
+      { name: 'Notices', description: 'Notice and announcement management' },
+      { name: 'Events', description: 'Event management' },
+      { name: 'Media', description: 'File upload and media management' },
     ],
     paths: {
-      "/api/auth/register": {
+      '/api/auth/register': {
         post: {
-          tags: ["Authentication"],
-          summary: "Register a new user",
+          tags: ['Authentication'],
+          summary: 'Register a new user',
           requestBody: {
             required: true,
             content: {
-              "application/json": {
+              'application/json': {
                 schema: {
-                  type: "object",
-                  required: ["email", "password"],
+                  type: 'object',
+                  required: ['email', 'password'],
                   properties: {
-                    email: { type: "string", format: "email" },
-                    password: { type: "string", minLength: 6 },
-                    fullName: { type: "string" },
+                    email: { type: 'string', format: 'email' },
+                    password: { type: 'string', minLength: 6 },
+                    fullName: { type: 'string' },
                   },
                 },
               },
             },
           },
           responses: {
-            "201": {
-              description: "User created successfully",
+            '201': {
+              description: 'User created successfully',
               content: {
-                "application/json": {
+                'application/json': {
                   schema: {
-                    type: "object",
+                    type: 'object',
                     properties: {
-                      message: { type: "string" },
-                      token: { type: "string" },
-                      user: { $ref: "#/components/schemas/User" },
+                      message: { type: 'string' },
+                      token: { type: 'string' },
+                      user: { $ref: '#/components/schemas/User' },
                     },
                   },
                 },
               },
             },
-            "400": {
-              description: "Invalid input",
+            '400': {
+              description: 'Invalid input',
               content: {
-                "application/json": {
-                  schema: { $ref: "#/components/schemas/Error" },
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/Error' },
                 },
               },
             },
-            "409": {
-              description: "User already exists",
+            '409': {
+              description: 'User already exists',
               content: {
-                "application/json": {
-                  schema: { $ref: "#/components/schemas/Error" },
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/Error' },
                 },
               },
             },
           },
         },
       },
-      "/api/auth/login": {
+      '/api/auth/login': {
         post: {
-          tags: ["Authentication"],
-          summary: "Login user",
+          tags: ['Authentication'],
+          summary: 'Login user',
           requestBody: {
             required: true,
             content: {
-              "application/json": {
+              'application/json': {
                 schema: {
-                  type: "object",
-                  required: ["email", "password"],
+                  type: 'object',
+                  required: ['email', 'password'],
                   properties: {
                     email: {
-                      type: "string",
-                      format: "email",
-                      example: "admin@umeed.org",
+                      type: 'string',
+                      format: 'email',
+                      example: 'admin@umeed.org',
                     },
-                    password: { type: "string", example: "admin2026" },
+                    password: { type: 'string', example: 'admin2026' },
                   },
                 },
               },
             },
           },
           responses: {
-            "200": {
-              description: "Login successful",
+            '200': {
+              description: 'Login successful',
               content: {
-                "application/json": {
+                'application/json': {
                   schema: {
-                    type: "object",
+                    type: 'object',
                     properties: {
-                      token: { type: "string" },
-                      user: { $ref: "#/components/schemas/User" },
+                      token: { type: 'string' },
+                      user: { $ref: '#/components/schemas/User' },
                     },
                   },
                 },
               },
             },
-            "401": {
-              description: "Invalid credentials",
+            '401': {
+              description: 'Invalid credentials',
               content: {
-                "application/json": {
-                  schema: { $ref: "#/components/schemas/Error" },
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/Error' },
                 },
               },
             },
           },
         },
       },
-      "/api/auth/me": {
+      '/api/auth/me': {
         get: {
-          tags: ["Authentication"],
-          summary: "Get current user",
+          tags: ['Authentication'],
+          summary: 'Get current user',
           security: [{ bearerAuth: [] }],
           responses: {
-            "200": {
-              description: "Current user",
+            '200': {
+              description: 'Current user',
               content: {
-                "application/json": {
-                  schema: { $ref: "#/components/schemas/User" },
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/User' },
                 },
               },
             },
-            "401": {
-              description: "Unauthorized",
+            '401': {
+              description: 'Unauthorized',
               content: {
-                "application/json": {
-                  schema: { $ref: "#/components/schemas/Error" },
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/Error' },
                 },
               },
             },
           },
         },
         patch: {
-          tags: ["Authentication"],
-          summary: "Update current user profile",
+          tags: ['Authentication'],
+          summary: 'Update current user profile',
           security: [{ bearerAuth: [] }],
           requestBody: {
             content: {
-              "application/json": {
+              'application/json': {
                 schema: {
-                  type: "object",
+                  type: 'object',
                   properties: {
-                    fullName: { type: "string" },
-                    avatarUrl: { type: "string" },
+                    fullName: { type: 'string' },
+                    avatarUrl: { type: 'string' },
                   },
                 },
               },
             },
           },
           responses: {
-            "200": {
-              description: "Profile updated",
+            '200': {
+              description: 'Profile updated',
               content: {
-                "application/json": {
-                  schema: { $ref: "#/components/schemas/User" },
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/User' },
                 },
               },
             },
           },
         },
       },
-      "/api/auth/change-password": {
+      '/api/auth/change-password': {
         post: {
-          tags: ["Authentication"],
-          summary: "Change password",
+          tags: ['Authentication'],
+          summary: 'Change password',
           security: [{ bearerAuth: [] }],
           requestBody: {
             required: true,
             content: {
-              "application/json": {
+              'application/json': {
                 schema: {
-                  type: "object",
-                  required: ["currentPassword", "newPassword"],
+                  type: 'object',
+                  required: ['currentPassword', 'newPassword'],
                   properties: {
-                    currentPassword: { type: "string" },
-                    newPassword: { type: "string", minLength: 6 },
+                    currentPassword: { type: 'string' },
+                    newPassword: { type: 'string', minLength: 6 },
                   },
                 },
               },
             },
           },
           responses: {
-            "200": { description: "Password changed successfully" },
-            "401": {
-              description: "Current password incorrect",
+            '200': { description: 'Password changed successfully' },
+            '401': {
+              description: 'Current password incorrect',
               content: {
-                "application/json": {
-                  schema: { $ref: "#/components/schemas/Error" },
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/Error' },
                 },
               },
             },
           },
         },
       },
-      "/api/students": {
+      '/api/students': {
         get: {
-          tags: ["Students"],
-          summary: "Get all students",
+          tags: ['Students'],
+          summary: 'Get all students',
           security: [{ bearerAuth: [] }],
           parameters: [
             {
-              name: "status",
-              in: "query",
-              schema: { type: "string", enum: ["active", "inactive"] },
+              name: 'status',
+              in: 'query',
+              schema: { type: 'string', enum: ['active', 'inactive'] },
             },
-            { name: "classGrade", in: "query", schema: { type: "string" } },
+            { name: 'classGrade', in: 'query', schema: { type: 'string' } },
           ],
           responses: {
-            "200": {
-              description: "List of students",
+            '200': {
+              description: 'List of students',
               content: {
-                "application/json": {
+                'application/json': {
                   schema: {
-                    type: "array",
-                    items: { $ref: "#/components/schemas/Student" },
+                    type: 'array',
+                    items: { $ref: '#/components/schemas/Student' },
                   },
                 },
               },
@@ -372,161 +372,159 @@ const options: swaggerJsdoc.Options = {
           },
         },
         post: {
-          tags: ["Students"],
-          summary: "Create a new student (Admin only)",
+          tags: ['Students'],
+          summary: 'Create a new student (Admin only)',
           security: [{ bearerAuth: [] }],
           requestBody: {
             required: true,
             content: {
-              "application/json": {
+              'application/json': {
                 schema: {
-                  type: "object",
-                  required: ["fullName"],
+                  type: 'object',
+                  required: ['fullName'],
                   properties: {
-                    fullName: { type: "string" },
-                    gender: { type: "string" },
-                    dateOfBirth: { type: "string", format: "date" },
-                    schoolName: { type: "string" },
-                    classGrade: { type: "string" },
-                    parentName: { type: "string" },
-                    parentContactNumber: { type: "string" },
-                    address: { type: "string" },
-                    status: { type: "string", default: "active" },
+                    fullName: { type: 'string' },
+                    gender: { type: 'string' },
+                    dateOfBirth: { type: 'string', format: 'date' },
+                    schoolName: { type: 'string' },
+                    classGrade: { type: 'string' },
+                    parentName: { type: 'string' },
+                    parentContactNumber: { type: 'string' },
+                    address: { type: 'string' },
+                    status: { type: 'string', default: 'active' },
                   },
                 },
               },
             },
           },
           responses: {
-            "201": {
-              description: "Student created",
+            '201': {
+              description: 'Student created',
               content: {
-                "application/json": {
-                  schema: { $ref: "#/components/schemas/Student" },
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/Student' },
                 },
               },
             },
-            "403": {
-              description: "Admin access required",
+            '403': {
+              description: 'Admin access required',
               content: {
-                "application/json": {
-                  schema: { $ref: "#/components/schemas/Error" },
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/Error' },
                 },
               },
             },
           },
         },
       },
-      "/api/students/{id}": {
+      '/api/students/{id}': {
         get: {
-          tags: ["Students"],
-          summary: "Get student by ID",
+          tags: ['Students'],
+          summary: 'Get student by ID',
           security: [{ bearerAuth: [] }],
           parameters: [
             {
-              name: "id",
-              in: "path",
+              name: 'id',
+              in: 'path',
               required: true,
-              schema: { type: "string" },
+              schema: { type: 'string' },
             },
           ],
           responses: {
-            "200": {
-              description: "Student details",
+            '200': {
+              description: 'Student details',
               content: {
-                "application/json": {
-                  schema: { $ref: "#/components/schemas/Student" },
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/Student' },
                 },
               },
             },
-            "404": {
-              description: "Student not found",
+            '404': {
+              description: 'Student not found',
               content: {
-                "application/json": {
-                  schema: { $ref: "#/components/schemas/Error" },
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/Error' },
                 },
               },
             },
           },
         },
         patch: {
-          tags: ["Students"],
-          summary: "Update student (Admin only)",
+          tags: ['Students'],
+          summary: 'Update student (Admin only)',
           security: [{ bearerAuth: [] }],
           parameters: [
             {
-              name: "id",
-              in: "path",
+              name: 'id',
+              in: 'path',
               required: true,
-              schema: { type: "string" },
+              schema: { type: 'string' },
             },
           ],
           requestBody: {
             content: {
-              "application/json": {
+              'application/json': {
                 schema: {
-                  type: "object",
+                  type: 'object',
                   properties: {
-                    fullName: { type: "string" },
-                    classGrade: { type: "string" },
-                    status: { type: "string" },
+                    fullName: { type: 'string' },
+                    classGrade: { type: 'string' },
+                    status: { type: 'string' },
                   },
                 },
               },
             },
           },
           responses: {
-            "200": {
-              description: "Student updated",
+            '200': {
+              description: 'Student updated',
               content: {
-                "application/json": {
-                  schema: { $ref: "#/components/schemas/Student" },
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/Student' },
                 },
               },
             },
           },
         },
         delete: {
-          tags: ["Students"],
-          summary: "Delete student (Admin only)",
+          tags: ['Students'],
+          summary: 'Delete student (Admin only)',
           security: [{ bearerAuth: [] }],
           parameters: [
             {
-              name: "id",
-              in: "path",
+              name: 'id',
+              in: 'path',
               required: true,
-              schema: { type: "string" },
+              schema: { type: 'string' },
             },
           ],
           responses: {
-            "200": { description: "Student deleted" },
-            "404": {
-              description: "Student not found",
+            '200': { description: 'Student deleted' },
+            '404': {
+              description: 'Student not found',
               content: {
-                "application/json": {
-                  schema: { $ref: "#/components/schemas/Error" },
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/Error' },
                 },
               },
             },
           },
         },
       },
-      "/api/volunteers": {
+      '/api/volunteers': {
         get: {
-          tags: ["Volunteers"],
-          summary: "Get all volunteers",
+          tags: ['Volunteers'],
+          summary: 'Get all volunteers',
           security: [{ bearerAuth: [] }],
-          parameters: [
-            { name: "status", in: "query", schema: { type: "string" } },
-          ],
+          parameters: [{ name: 'status', in: 'query', schema: { type: 'string' } }],
           responses: {
-            "200": {
-              description: "List of volunteers",
+            '200': {
+              description: 'List of volunteers',
               content: {
-                "application/json": {
+                'application/json': {
                   schema: {
-                    type: "array",
-                    items: { $ref: "#/components/schemas/Volunteer" },
+                    type: 'array',
+                    items: { $ref: '#/components/schemas/Volunteer' },
                   },
                 },
               },
@@ -534,126 +532,126 @@ const options: swaggerJsdoc.Options = {
           },
         },
         post: {
-          tags: ["Volunteers"],
-          summary: "Create volunteer (Admin only)",
+          tags: ['Volunteers'],
+          summary: 'Create volunteer (Admin only)',
           security: [{ bearerAuth: [] }],
           requestBody: {
             required: true,
             content: {
-              "application/json": {
+              'application/json': {
                 schema: {
-                  type: "object",
-                  required: ["name", "email"],
+                  type: 'object',
+                  required: ['name', 'email'],
                   properties: {
-                    name: { type: "string" },
-                    email: { type: "string", format: "email" },
-                    phone: { type: "string" },
-                    age: { type: "integer" },
-                    gender: { type: "string" },
-                    skills: { type: "string" },
-                    status: { type: "string", default: "pending" },
+                    name: { type: 'string' },
+                    email: { type: 'string', format: 'email' },
+                    phone: { type: 'string' },
+                    age: { type: 'integer' },
+                    gender: { type: 'string' },
+                    skills: { type: 'string' },
+                    status: { type: 'string', default: 'pending' },
                   },
                 },
               },
             },
           },
           responses: {
-            "201": {
-              description: "Volunteer created",
+            '201': {
+              description: 'Volunteer created',
               content: {
-                "application/json": {
-                  schema: { $ref: "#/components/schemas/Volunteer" },
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/Volunteer' },
                 },
               },
             },
           },
         },
       },
-      "/api/volunteers/{id}": {
+      '/api/volunteers/{id}': {
         get: {
-          tags: ["Volunteers"],
-          summary: "Get volunteer by ID",
+          tags: ['Volunteers'],
+          summary: 'Get volunteer by ID',
           security: [{ bearerAuth: [] }],
           parameters: [
             {
-              name: "id",
-              in: "path",
+              name: 'id',
+              in: 'path',
               required: true,
-              schema: { type: "string" },
+              schema: { type: 'string' },
             },
           ],
           responses: {
-            "200": {
-              description: "Volunteer details",
+            '200': {
+              description: 'Volunteer details',
               content: {
-                "application/json": {
-                  schema: { $ref: "#/components/schemas/Volunteer" },
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/Volunteer' },
                 },
               },
             },
           },
         },
         patch: {
-          tags: ["Volunteers"],
-          summary: "Update volunteer (Admin only)",
+          tags: ['Volunteers'],
+          summary: 'Update volunteer (Admin only)',
           security: [{ bearerAuth: [] }],
           parameters: [
             {
-              name: "id",
-              in: "path",
+              name: 'id',
+              in: 'path',
               required: true,
-              schema: { type: "string" },
+              schema: { type: 'string' },
             },
           ],
           responses: {
-            "200": {
-              description: "Volunteer updated",
+            '200': {
+              description: 'Volunteer updated',
               content: {
-                "application/json": {
-                  schema: { $ref: "#/components/schemas/Volunteer" },
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/Volunteer' },
                 },
               },
             },
           },
         },
         delete: {
-          tags: ["Volunteers"],
-          summary: "Delete volunteer (Admin only)",
+          tags: ['Volunteers'],
+          summary: 'Delete volunteer (Admin only)',
           security: [{ bearerAuth: [] }],
           parameters: [
             {
-              name: "id",
-              in: "path",
+              name: 'id',
+              in: 'path',
               required: true,
-              schema: { type: "string" },
+              schema: { type: 'string' },
             },
           ],
           responses: {
-            "200": { description: "Volunteer deleted" },
+            '200': { description: 'Volunteer deleted' },
           },
         },
       },
-      "/api/sessions": {
+      '/api/sessions': {
         get: {
-          tags: ["Sessions"],
-          summary: "Get all sessions",
+          tags: ['Sessions'],
+          summary: 'Get all sessions',
           security: [{ bearerAuth: [] }],
           parameters: [
             {
-              name: "date",
-              in: "query",
-              schema: { type: "string", format: "date" },
+              name: 'date',
+              in: 'query',
+              schema: { type: 'string', format: 'date' },
             },
-            { name: "status", in: "query", schema: { type: "string" } },
+            { name: 'status', in: 'query', schema: { type: 'string' } },
           ],
           responses: {
-            "200": {
-              description: "List of sessions",
+            '200': {
+              description: 'List of sessions',
               content: {
-                "application/json": {
+                'application/json': {
                   schema: {
-                    type: "array",
-                    items: { $ref: "#/components/schemas/Session" },
+                    type: 'array',
+                    items: { $ref: '#/components/schemas/Session' },
                   },
                 },
               },
@@ -661,160 +659,160 @@ const options: swaggerJsdoc.Options = {
           },
         },
         post: {
-          tags: ["Sessions"],
-          summary: "Create session (Admin only)",
+          tags: ['Sessions'],
+          summary: 'Create session (Admin only)',
           security: [{ bearerAuth: [] }],
           requestBody: {
             required: true,
             content: {
-              "application/json": {
+              'application/json': {
                 schema: {
-                  type: "object",
-                  required: ["date"],
+                  type: 'object',
+                  required: ['date'],
                   properties: {
-                    title: { type: "string" },
-                    date: { type: "string", format: "date" },
-                    startTime: { type: "string" },
-                    endTime: { type: "string" },
-                    location: { type: "string" },
-                    status: { type: "string", default: "scheduled" },
+                    title: { type: 'string' },
+                    date: { type: 'string', format: 'date' },
+                    startTime: { type: 'string' },
+                    endTime: { type: 'string' },
+                    location: { type: 'string' },
+                    status: { type: 'string', default: 'scheduled' },
                   },
                 },
               },
             },
           },
           responses: {
-            "201": {
-              description: "Session created",
+            '201': {
+              description: 'Session created',
               content: {
-                "application/json": {
-                  schema: { $ref: "#/components/schemas/Session" },
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/Session' },
                 },
               },
             },
           },
         },
       },
-      "/api/sessions/{id}": {
+      '/api/sessions/{id}': {
         get: {
-          tags: ["Sessions"],
-          summary: "Get session by ID with assignments",
+          tags: ['Sessions'],
+          summary: 'Get session by ID with assignments',
           security: [{ bearerAuth: [] }],
           parameters: [
             {
-              name: "id",
-              in: "path",
+              name: 'id',
+              in: 'path',
               required: true,
-              schema: { type: "string" },
+              schema: { type: 'string' },
             },
           ],
           responses: {
-            "200": { description: "Session details with assignments" },
+            '200': { description: 'Session details with assignments' },
           },
         },
         patch: {
-          tags: ["Sessions"],
-          summary: "Update session (Admin only)",
+          tags: ['Sessions'],
+          summary: 'Update session (Admin only)',
           security: [{ bearerAuth: [] }],
           parameters: [
             {
-              name: "id",
-              in: "path",
+              name: 'id',
+              in: 'path',
               required: true,
-              schema: { type: "string" },
+              schema: { type: 'string' },
             },
           ],
           responses: {
-            "200": { description: "Session updated" },
+            '200': { description: 'Session updated' },
           },
         },
         delete: {
-          tags: ["Sessions"],
-          summary: "Delete session (Admin only)",
+          tags: ['Sessions'],
+          summary: 'Delete session (Admin only)',
           security: [{ bearerAuth: [] }],
           parameters: [
             {
-              name: "id",
-              in: "path",
+              name: 'id',
+              in: 'path',
               required: true,
-              schema: { type: "string" },
+              schema: { type: 'string' },
             },
           ],
           responses: {
-            "200": { description: "Session deleted" },
+            '200': { description: 'Session deleted' },
           },
         },
       },
-      "/api/attendance/students/{sessionId}": {
+      '/api/attendance/students/{sessionId}': {
         get: {
-          tags: ["Attendance"],
-          summary: "Get student attendance for session",
+          tags: ['Attendance'],
+          summary: 'Get student attendance for session',
           security: [{ bearerAuth: [] }],
           parameters: [
             {
-              name: "sessionId",
-              in: "path",
+              name: 'sessionId',
+              in: 'path',
               required: true,
-              schema: { type: "string" },
+              schema: { type: 'string' },
             },
           ],
           responses: {
-            "200": { description: "Student attendance records" },
+            '200': { description: 'Student attendance records' },
           },
         },
       },
-      "/api/attendance/students": {
+      '/api/attendance/students': {
         post: {
-          tags: ["Attendance"],
-          summary: "Mark student attendance",
+          tags: ['Attendance'],
+          summary: 'Mark student attendance',
           security: [{ bearerAuth: [] }],
           requestBody: {
             required: true,
             content: {
-              "application/json": {
+              'application/json': {
                 schema: {
-                  type: "object",
-                  required: ["sessionId", "studentId", "status"],
+                  type: 'object',
+                  required: ['sessionId', 'studentId', 'status'],
                   properties: {
-                    sessionId: { type: "string" },
-                    studentId: { type: "string" },
+                    sessionId: { type: 'string' },
+                    studentId: { type: 'string' },
                     status: {
-                      type: "string",
-                      enum: ["present", "absent", "late"],
+                      type: 'string',
+                      enum: ['present', 'absent', 'late'],
                     },
-                    remark: { type: "string" },
+                    remark: { type: 'string' },
                   },
                 },
               },
             },
           },
           responses: {
-            "200": { description: "Attendance marked successfully" },
+            '200': { description: 'Attendance marked successfully' },
           },
         },
       },
-      "/api/attendance/students/bulk": {
+      '/api/attendance/students/bulk': {
         post: {
-          tags: ["Attendance"],
-          summary: "Bulk mark student attendance (Admin only)",
+          tags: ['Attendance'],
+          summary: 'Bulk mark student attendance (Admin only)',
           security: [{ bearerAuth: [] }],
           requestBody: {
             required: true,
             content: {
-              "application/json": {
+              'application/json': {
                 schema: {
-                  type: "object",
-                  required: ["sessionId", "attendanceRecords"],
+                  type: 'object',
+                  required: ['sessionId', 'attendanceRecords'],
                   properties: {
-                    sessionId: { type: "string" },
+                    sessionId: { type: 'string' },
                     attendanceRecords: {
-                      type: "array",
+                      type: 'array',
                       items: {
-                        type: "object",
+                        type: 'object',
                         properties: {
-                          studentId: { type: "string" },
-                          status: { type: "string" },
-                          remark: { type: "string" },
+                          studentId: { type: 'string' },
+                          status: { type: 'string' },
+                          remark: { type: 'string' },
                         },
                       },
                     },
@@ -824,22 +822,22 @@ const options: swaggerJsdoc.Options = {
             },
           },
           responses: {
-            "200": { description: "Bulk attendance marked" },
+            '200': { description: 'Bulk attendance marked' },
           },
         },
       },
-      "/api/notices": {
+      '/api/notices': {
         get: {
-          tags: ["Notices"],
-          summary: "Get all notices (public for unauthenticated)",
+          tags: ['Notices'],
+          summary: 'Get all notices (public for unauthenticated)',
           responses: {
-            "200": {
-              description: "List of notices",
+            '200': {
+              description: 'List of notices',
               content: {
-                "application/json": {
+                'application/json': {
                   schema: {
-                    type: "array",
-                    items: { $ref: "#/components/schemas/Notice" },
+                    type: 'array',
+                    items: { $ref: '#/components/schemas/Notice' },
                   },
                 },
               },
@@ -847,24 +845,24 @@ const options: swaggerJsdoc.Options = {
           },
         },
         post: {
-          tags: ["Notices"],
-          summary: "Create notice (Admin only)",
+          tags: ['Notices'],
+          summary: 'Create notice (Admin only)',
           security: [{ bearerAuth: [] }],
           requestBody: {
             required: true,
             content: {
-              "application/json": {
+              'application/json': {
                 schema: {
-                  type: "object",
-                  required: ["title"],
+                  type: 'object',
+                  required: ['title'],
                   properties: {
-                    title: { type: "string" },
-                    description: { type: "string" },
-                    date: { type: "string", format: "date" },
+                    title: { type: 'string' },
+                    description: { type: 'string' },
+                    date: { type: 'string', format: 'date' },
                     visibility: {
-                      type: "string",
-                      enum: ["public", "internal"],
-                      default: "public",
+                      type: 'string',
+                      enum: ['public', 'internal'],
+                      default: 'public',
                     },
                   },
                 },
@@ -872,29 +870,29 @@ const options: swaggerJsdoc.Options = {
             },
           },
           responses: {
-            "201": {
-              description: "Notice created",
+            '201': {
+              description: 'Notice created',
               content: {
-                "application/json": {
-                  schema: { $ref: "#/components/schemas/Notice" },
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/Notice' },
                 },
               },
             },
           },
         },
       },
-      "/api/events": {
+      '/api/events': {
         get: {
-          tags: ["Events"],
-          summary: "Get all events (public)",
+          tags: ['Events'],
+          summary: 'Get all events (public)',
           responses: {
-            "200": {
-              description: "List of events",
+            '200': {
+              description: 'List of events',
               content: {
-                "application/json": {
+                'application/json': {
                   schema: {
-                    type: "array",
-                    items: { $ref: "#/components/schemas/Event" },
+                    type: 'array',
+                    items: { $ref: '#/components/schemas/Event' },
                   },
                 },
               },
@@ -902,63 +900,63 @@ const options: swaggerJsdoc.Options = {
           },
         },
         post: {
-          tags: ["Events"],
-          summary: "Create event (Admin only)",
+          tags: ['Events'],
+          summary: 'Create event (Admin only)',
           security: [{ bearerAuth: [] }],
           requestBody: {
             required: true,
             content: {
-              "application/json": {
+              'application/json': {
                 schema: {
-                  type: "object",
-                  required: ["title", "date"],
+                  type: 'object',
+                  required: ['title', 'date'],
                   properties: {
-                    title: { type: "string" },
-                    description: { type: "string" },
-                    date: { type: "string", format: "date" },
-                    location: { type: "string" },
+                    title: { type: 'string' },
+                    description: { type: 'string' },
+                    date: { type: 'string', format: 'date' },
+                    location: { type: 'string' },
                   },
                 },
               },
             },
           },
           responses: {
-            "201": {
-              description: "Event created",
+            '201': {
+              description: 'Event created',
               content: {
-                "application/json": {
-                  schema: { $ref: "#/components/schemas/Event" },
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/Event' },
                 },
               },
             },
           },
         },
       },
-      "/api/media/upload": {
+      '/api/media/upload': {
         post: {
-          tags: ["Media"],
-          summary: "Upload a file",
+          tags: ['Media'],
+          summary: 'Upload a file',
           security: [{ bearerAuth: [] }],
           requestBody: {
             required: true,
             content: {
-              "multipart/form-data": {
+              'multipart/form-data': {
                 schema: {
-                  type: "object",
-                  required: ["file"],
+                  type: 'object',
+                  required: ['file'],
                   properties: {
                     file: {
-                      type: "string",
-                      format: "binary",
-                      description: "File to upload (max 10MB)",
+                      type: 'string',
+                      format: 'binary',
+                      description: 'File to upload (max 10MB)',
                     },
                     eventId: {
-                      type: "string",
-                      description: "Optional event ID to associate",
+                      type: 'string',
+                      description: 'Optional event ID to associate',
                     },
                     caption: {
-                      type: "string",
-                      description: "Optional caption",
+                      type: 'string',
+                      description: 'Optional caption',
                     },
                   },
                 },
@@ -966,12 +964,12 @@ const options: swaggerJsdoc.Options = {
             },
           },
           responses: {
-            "201": { description: "File uploaded successfully" },
-            "400": {
-              description: "No file uploaded or invalid file type",
+            '201': { description: 'File uploaded successfully' },
+            '400': {
+              description: 'No file uploaded or invalid file type',
               content: {
-                "application/json": {
-                  schema: { $ref: "#/components/schemas/Error" },
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/Error' },
                 },
               },
             },

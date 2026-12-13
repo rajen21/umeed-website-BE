@@ -1,9 +1,8 @@
-import jwt, { SignOptions } from "jsonwebtoken";
+import jwt, { SignOptions } from 'jsonwebtoken';
 
-const JWT_SECRET = process.env.JWT_SECRET || "umeed-default-secret-change-me";
+const JWT_SECRET = process.env.JWT_SECRET || 'umeed-default-secret-change-me';
 // Cast strictly to SignOptions 'expiresIn' accepted types
-const JWT_EXPIRES_IN = (process.env.JWT_EXPIRES_IN ||
-  "7d") as SignOptions["expiresIn"];
+const JWT_EXPIRES_IN = (process.env.JWT_EXPIRES_IN || '7d') as SignOptions['expiresIn'];
 
 export interface JwtPayload {
   userId: string;
@@ -33,7 +32,7 @@ export function verifyToken(token: string): JwtPayload | null {
  * Extract token from Authorization header
  */
 export function extractToken(authHeader: string | undefined): string | null {
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return null;
   }
   return authHeader.substring(7);

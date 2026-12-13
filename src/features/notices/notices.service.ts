@@ -1,7 +1,7 @@
-import prismaInstance from "../../db/index.js";
+import prismaInstance from '../../db/index.js';
 const prisma = prismaInstance!;
-import { v4 as uuidv4 } from "uuid";
-import { Visibility } from "@prisma/client";
+import { v4 as uuidv4 } from 'uuid';
+import { Visibility } from '@prisma/client';
 
 export class NoticesService {
   static async getAllNotices(userAuth: any) {
@@ -13,7 +13,7 @@ export class NoticesService {
 
     return await prisma.notices.findMany({
       where,
-      orderBy: { created_at: "desc" },
+      orderBy: { created_at: 'desc' },
     });
   }
 
@@ -23,27 +23,21 @@ export class NoticesService {
     });
 
     if (!notice) {
-      throw new Error("Notice not found");
+      throw new Error('Notice not found');
     }
 
     if (notice.visibility === Visibility.internal && !userAuth) {
-      throw new Error("Access denied");
+      throw new Error('Access denied');
     }
 
     return notice;
   }
 
   static async createNotice(dataParams: any, userId: string) {
-    const {
-      title,
-      description,
-      date,
-      attachmentUrl,
-      visibility = Visibility.public,
-    } = dataParams;
+    const { title, description, date, attachmentUrl, visibility = Visibility.public } = dataParams;
 
     if (!title) {
-      throw new Error("Title is required");
+      throw new Error('Title is required');
     }
 
     return await prisma.notices.create({
@@ -66,15 +60,15 @@ export class NoticesService {
     });
 
     if (!existing) {
-      throw new Error("Notice not found");
+      throw new Error('Notice not found');
     }
 
     const fields: Record<string, string> = {
-      title: "title",
-      description: "description",
-      date: "date",
-      attachmentUrl: "attachment_url",
-      visibility: "visibility",
+      title: 'title',
+      description: 'description',
+      date: 'date',
+      attachmentUrl: 'attachment_url',
+      visibility: 'visibility',
     };
 
     const data: any = {};
@@ -101,7 +95,7 @@ export class NoticesService {
     });
 
     if (!existing) {
-      throw new Error("Notice not found");
+      throw new Error('Notice not found');
     }
 
     await prisma.notices.delete({

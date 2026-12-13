@@ -1,6 +1,6 @@
-import chalk from "chalk";
-import { Request, Response } from "express";
-import { UsersService } from "./users.service.js";
+import chalk from 'chalk';
+import { Request, Response } from 'express';
+import { UsersService } from './users.service.js';
 
 export class UsersController {
   static async getAllUsers(req: Request, res: Response) {
@@ -8,8 +8,8 @@ export class UsersController {
       const users = await UsersService.getAllUsers();
       res.json(users);
     } catch (error) {
-      console.error(chalk.red("[Users] Get all error:"), error);
-      res.status(500).json({ error: "Failed to get users" });
+      console.error(chalk.red('[Users] Get all error:'), error);
+      res.status(500).json({ error: 'Failed to get users' });
     }
   }
 
@@ -17,12 +17,12 @@ export class UsersController {
     try {
       const user = await UsersService.getUserById(req.params.id);
       if (!user) {
-        return res.status(404).json({ error: "User not found" });
+        return res.status(404).json({ error: 'User not found' });
       }
       res.json(user);
     } catch (error) {
-      console.error(chalk.red("[Users] Get by ID error:"), error);
-      res.status(500).json({ error: "Failed to get user" });
+      console.error(chalk.red('[Users] Get by ID error:'), error);
+      res.status(500).json({ error: 'Failed to get user' });
     }
   }
 
@@ -36,26 +36,24 @@ export class UsersController {
       );
       res.json(updated);
     } catch (error: any) {
-      console.error(chalk.red("[Users] Update error:"), error);
-      if (error.message === "User not found")
-        return res.status(404).json({ error: error.message });
-      if (error.message === "Cannot modify admin users")
+      console.error(chalk.red('[Users] Update error:'), error);
+      if (error.message === 'User not found') return res.status(404).json({ error: error.message });
+      if (error.message === 'Cannot modify admin users')
         return res.status(403).json({ error: error.message });
-      res.status(500).json({ error: "Failed to update user" });
+      res.status(500).json({ error: 'Failed to update user' });
     }
   }
 
   static async deleteUser(req: Request, res: Response) {
     try {
       await UsersService.deleteUser(req.params.id, req.user!.id);
-      res.json({ message: "User deleted successfully" });
+      res.json({ message: 'User deleted successfully' });
     } catch (error: any) {
-      console.error(chalk.red("[Users] Delete error:"), error);
-      if (error.message === "Cannot delete yourself")
+      console.error(chalk.red('[Users] Delete error:'), error);
+      if (error.message === 'Cannot delete yourself')
         return res.status(400).json({ error: error.message });
-      if (error.message === "User not found")
-        return res.status(404).json({ error: error.message });
-      res.status(500).json({ error: "Failed to delete user" });
+      if (error.message === 'User not found') return res.status(404).json({ error: error.message });
+      res.status(500).json({ error: 'Failed to delete user' });
     }
   }
 }

@@ -1,23 +1,19 @@
-import prismaInstance from "../../db/index.js";
+import prismaInstance from '../../db/index.js';
 const prisma = prismaInstance!;
-import { v4 as uuidv4 } from "uuid";
+import { v4 as uuidv4 } from 'uuid';
 
 export class ContactService {
   static async getAllMessages() {
     return await prisma.contact_messages.findMany({
-      orderBy: { created_at: "desc" },
+      orderBy: { created_at: 'desc' },
     });
   }
 
-  static async submitMessage(dataParams: {
-    name: string;
-    email: string;
-    message: string;
-  }) {
+  static async submitMessage(dataParams: { name: string; email: string; message: string }) {
     const { name, email, message } = dataParams;
 
     if (!name || !email || !message) {
-      throw new Error("All fields are required");
+      throw new Error('All fields are required');
     }
 
     return await prisma.contact_messages.create({

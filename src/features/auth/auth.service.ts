@@ -1,51 +1,46 @@
-import { hashPassword, verifyPassword } from "../../utils/password.js";
-import prismaInstance from "../../db/index.js";
+import { hashPassword, verifyPassword } from '../../utils/password.js';
+import prismaInstance from '../../db/index.js';
 const prisma = prismaInstance!;
-import { generateToken } from "../../utils/jwt.js";
-import { v4 as uuidv4 } from "uuid";
-import { generateVolunteerId } from "../../utils/idGenerator.js";
-import { ApplicationsService } from "../applications/applications.service.js";
+import { generateToken } from '../../utils/jwt.js';
+import { v4 as uuidv4 } from 'uuid';
+import { generateVolunteerId } from '../../utils/idGenerator.js';
+import { ApplicationsService } from '../applications/applications.service.js';
 
 export class AuthService {
-  static async register(data: {
-    email: string;
-    password?: string;
-    fullName?: string;
-  }) {
+  static async register(data: { email: string; password?: string; fullName?: string }) {
     if (!data.email || !data.password) {
-      throw new Error("Email and password are required");
+      throw new Error('Email and password are required');
     }
 
     const existing = await prisma.users.findFirst({
-      where: { email: { equals: data.email, mode: "insensitive" } },
+      where: { email: { equals: data.email, mode: 'insensitive' } },
     });
 
     if (existing) {
-      throw new Error("User already exists");
+      throw new Error('User already exists');
     }
 
-    const name = data.fullName || data.email.split("@")[0];
+    const name = data.fullName || data.email.split('@')[0];
     const passwordHash = await hashPassword(data.password);
 
     const result = await prisma.$transaction(async (tx) => {
       const volunteerIdStr = await generateVolunteerId();
-      const volunteerApplicationDetails =
-        await ApplicationsService.getApplicationByEmail(
-          data.email.toLowerCase(),
-        );
+      const volunteerApplicationDetails = await ApplicationsService.getApplicationByEmail(
+        data.email.toLowerCase(),
+      );
       const newUser = await tx.users.create({
         data: {
           id: uuidv4(),
           email: data.email.toLowerCase(),
           password_hash: passwordHash,
           full_name: name,
-          role: "volunteer",
+          role: 'volunteer',
           profile: {
             create: {
               id: uuidv4(),
               email: data.email.toLowerCase(),
               full_name: name,
-              role: "volunteer",
+              role: 'volunteer',
               created_at: new Date(),
               updated_at: new Date(),
             },
@@ -60,7 +55,7 @@ export class AuthService {
           volunteer_id: volunteerIdStr,
           name: name,
           email: newUser.email,
-          status: "pending",
+          status: 'pending',
           address: volunteerApplicationDetails?.address,
           age: volunteerApplicationDetails?.age,
           availability: volunteerApplicationDetails?.availability,
@@ -98,20 +93,20 @@ export class AuthService {
 
   static async login(data: { email: string; password?: string }) {
     if (!data.email || !data.password) {
-      throw new Error("Email and password are required");
+      throw new Error('Email and password are required');
     }
 
     const user = await prisma.users.findFirst({
-      where: { email: { equals: data.email, mode: "insensitive" } },
+      where: { email: { equals: data.email, mode: 'insensitive' } },
     });
 
     if (!user) {
-      throw new Error("Invalid email or password");
+      throw new Error('Invalid email or password');
     }
 
     const isValid = await verifyPassword(data.password, user.password_hash);
     if (!isValid) {
-      throw new Error("Invalid email or password");
+      throw new Error('Invalid email or password');
     }
 
     const token = generateToken({
@@ -151,7 +146,7 @@ export class AuthService {
     });
 
     if (!user) {
-      throw new Error("User not found");
+      throw new Error('User not found');
     }
 
     const volunteer = await prisma.volunteers.findFirst({
@@ -181,8 +176,7 @@ export class AuthService {
   ) {
     const data: any = {};
     if (dataParams.fullName !== undefined) data.full_name = dataParams.fullName;
-    if (dataParams.avatarUrl !== undefined)
-      data.avatar_url = dataParams.avatarUrl;
+    if (dataParams.avatarUrl !== undefined) data.avatar_url = dataParams.avatarUrl;
     if (dataParams.userMetadata !== undefined)
       data.raw_user_meta_data = JSON.stringify(dataParams.userMetadata);
     if (dataParams.preferences !== undefined)
@@ -210,9 +204,7 @@ export class AuthService {
       fullName: user.full_name,
       role: user.role,
       avatarUrl: user.avatar_url,
-      user_metadata: user.raw_user_meta_data
-        ? JSON.parse(user.raw_user_meta_data)
-        : {},
+      user_metadata: user.raw_user_meta_data ? JSON.parse(user.raw_user_meta_data) : {},
       preferences: user.preferences ? JSON.parse(user.preferences) : {},
     };
   }
@@ -222,7 +214,7 @@ export class AuthService {
     dataParams: { currentPassword?: string; newPassword?: string },
   ) {
     if (!dataParams.currentPassword || !dataParams.newPassword) {
-      throw new Error("Current and new password are required");
+      throw new Error('Current and new password are required');
     }
 
     const user = await prisma.users.findUnique({
@@ -231,15 +223,12 @@ export class AuthService {
     });
 
     if (!user) {
-      throw new Error("User not found");
+      throw new Error('User not found');
     }
 
-    const isValid = await verifyPassword(
-      dataParams.currentPassword,
-      user.password_hash,
-    );
+    const isValid = await verifyPassword(dataParams.currentPassword, user.password_hash);
     if (!isValid) {
-      throw new Error("Current password is incorrect");
+      throw new Error('Current password is incorrect');
     }
 
     const newHash = await hashPassword(dataParams.newPassword);

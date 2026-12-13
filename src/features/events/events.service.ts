@@ -1,10 +1,10 @@
-import prismaInstance from "../../db/index.js";
+import prismaInstance from '../../db/index.js';
 const prisma = prismaInstance!;
-import { v4 as uuidv4 } from "uuid";
+import { v4 as uuidv4 } from 'uuid';
 
 function parseTags(val: any): string[] {
   if (Array.isArray(val)) return val;
-  if (typeof val === "string" && val.trim() !== "") {
+  if (typeof val === 'string' && val.trim() !== '') {
     try {
       const parsed = JSON.parse(val);
       return Array.isArray(parsed) ? parsed : [];
@@ -23,7 +23,7 @@ function formatEvent(e: any) {
 export class EventsService {
   static async getAllEvents() {
     const rows = await prisma.events.findMany({
-      orderBy: { date: "desc" },
+      orderBy: { date: 'desc' },
     });
     return rows.map(formatEvent);
   }
@@ -35,7 +35,7 @@ export class EventsService {
     });
 
     if (!event) {
-      throw new Error("Event not found");
+      throw new Error('Event not found');
     }
 
     // Remap 'event_media' to 'media' for backwards compatibility
@@ -44,14 +44,13 @@ export class EventsService {
   }
 
   static async createEvent(dataParams: any) {
-    const { title, description, date, event_date, eventDate, location, tags } =
-      dataParams;
+    const { title, description, date, event_date, eventDate, location, tags } = dataParams;
 
     const resolvedEventDate = event_date ?? eventDate;
     const resolvedDate = date ?? resolvedEventDate;
 
     if (!title || !resolvedDate) {
-      throw new Error("Title and date are required");
+      throw new Error('Title and date are required');
     }
 
     const created = await prisma.events.create({
@@ -74,16 +73,16 @@ export class EventsService {
     });
 
     if (!existing) {
-      throw new Error("Event not found");
+      throw new Error('Event not found');
     }
 
     const fields: Record<string, string> = {
-      title: "title",
-      description: "description",
-      date: "date",
-      event_date: "event_date",
-      eventDate: "event_date",
-      location: "location",
+      title: 'title',
+      description: 'description',
+      date: 'date',
+      event_date: 'event_date',
+      eventDate: 'event_date',
+      location: 'location',
     };
 
     const data: any = {};
@@ -115,7 +114,7 @@ export class EventsService {
     });
 
     if (!existing) {
-      throw new Error("Event not found");
+      throw new Error('Event not found');
     }
 
     await prisma.events.delete({

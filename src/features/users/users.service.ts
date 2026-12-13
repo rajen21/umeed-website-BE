@@ -1,4 +1,4 @@
-import prisma from "../../db/index.js";
+import prisma from '../../db/index.js';
 
 export class UsersService {
   static async getAllUsers() {
@@ -12,7 +12,7 @@ export class UsersService {
         created_at: true,
         updated_at: true,
       },
-      orderBy: { created_at: "desc" },
+      orderBy: { created_at: 'desc' },
     });
   }
 
@@ -43,20 +43,20 @@ export class UsersService {
     });
 
     if (!target) {
-      throw new Error("User not found");
+      throw new Error('User not found');
     }
 
     // Only super_admin can modify other admins
     if (
-      (target.role === "admin" || target.role === "super_admin") &&
-      requestingUserRole !== "super_admin"
+      (target.role === 'admin' || target.role === 'super_admin') &&
+      requestingUserRole !== 'super_admin'
     ) {
-      throw new Error("Cannot modify admin users");
+      throw new Error('Cannot modify admin users');
     }
 
     const data: any = {};
     if (updates.fullName !== undefined) data.full_name = updates.fullName;
-    if (updates.role !== undefined && requestingUserRole === "super_admin")
+    if (updates.role !== undefined && requestingUserRole === 'super_admin')
       data.role = updates.role;
     if (updates.avatarUrl !== undefined) data.avatar_url = updates.avatarUrl;
 
@@ -80,12 +80,12 @@ export class UsersService {
   static async deleteUser(targetId: string, requestingUserId: string) {
     // Prevent self-deletion
     if (targetId === requestingUserId) {
-      throw new Error("Cannot delete yourself");
+      throw new Error('Cannot delete yourself');
     }
 
     const target = await prisma.users.findUnique({ where: { id: targetId } });
     if (!target) {
-      throw new Error("User not found");
+      throw new Error('User not found');
     }
 
     await prisma.users.delete({ where: { id: targetId } });

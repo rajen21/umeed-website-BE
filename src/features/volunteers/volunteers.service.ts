@@ -1,13 +1,13 @@
-import prismaInstance from "../../db/index.js";
+import prismaInstance from '../../db/index.js';
 const prisma = prismaInstance!;
-import { generateVolunteerId } from "../../utils/idGenerator.js";
-import { v4 as uuidv4 } from "uuid";
+import { generateVolunteerId } from '../../utils/idGenerator.js';
+import { v4 as uuidv4 } from 'uuid';
 
 function parseDelimitedArray(val: any): string[] {
   if (Array.isArray(val)) return val;
-  if (typeof val === "string" && val.trim() !== "")
+  if (typeof val === 'string' && val.trim() !== '')
     return val
-      .split(",")
+      .split(',')
       .map((s: string) => s.trim())
       .filter(Boolean);
   return [];
@@ -19,7 +19,7 @@ function formatVolunteer(v: any) {
   let documents: any[] = [];
   if (Array.isArray(v.documents)) {
     documents = v.documents;
-  } else if (typeof v.documents === "string" && v.documents.trim() !== "") {
+  } else if (typeof v.documents === 'string' && v.documents.trim() !== '') {
     try {
       documents = JSON.parse(v.documents);
     } catch {
@@ -36,11 +36,7 @@ function formatVolunteer(v: any) {
 }
 
 export class VolunteersService {
-  static async getAllVolunteers(filters: {
-    status?: string;
-    user_id?: string;
-    email?: string;
-  }) {
+  static async getAllVolunteers(filters: { status?: string; user_id?: string; email?: string }) {
     const where: any = {};
     if (filters.status) where.status = String(filters.status);
     if (filters.user_id) where.user_id = String(filters.user_id);
@@ -48,7 +44,7 @@ export class VolunteersService {
 
     const rows = await prisma.volunteers.findMany({
       where,
-      orderBy: { created_at: "desc" },
+      orderBy: { created_at: 'desc' },
     });
     return rows.map(formatVolunteer);
   }
@@ -79,32 +75,28 @@ export class VolunteersService {
       preferred_languages,
       preferredLanguages,
       availability,
-      status = "pending",
+      status = 'pending',
       documents,
       profile_picture,
       profilePicture,
       joined_at,
     } = dataParams;
 
-    const resolvedName =
-      name || full_name || [firstName, lastName].filter(Boolean).join(" ");
+    const resolvedName = name || full_name || [firstName, lastName].filter(Boolean).join(' ');
     const resolvedPhone = phone ?? phoneNumber;
     const resolvedLanguages = preferred_languages ?? preferredLanguages;
-    const isEmptyValue = (val: any) =>
-      Array.isArray(val) ? val.length === 0 : !val;
+    const isEmptyValue = (val: any) => (Array.isArray(val) ? val.length === 0 : !val);
 
-    if (!resolvedName || !email) throw new Error("Name and email are required");
-    if (!resolvedPhone) throw new Error("Phone is required");
-    if (age === undefined || age === null || age === "")
-      throw new Error("Age is required");
-    if (!gender) throw new Error("Gender is required");
-    if (!address) throw new Error("Address is required");
-    if (!occupation) throw new Error("Occupation is required");
-    if (isEmptyValue(skills))
-      throw new Error("At least one skill/subject is required");
+    if (!resolvedName || !email) throw new Error('Name and email are required');
+    if (!resolvedPhone) throw new Error('Phone is required');
+    if (age === undefined || age === null || age === '') throw new Error('Age is required');
+    if (!gender) throw new Error('Gender is required');
+    if (!address) throw new Error('Address is required');
+    if (!occupation) throw new Error('Occupation is required');
+    if (isEmptyValue(skills)) throw new Error('At least one skill/subject is required');
     if (isEmptyValue(resolvedLanguages))
-      throw new Error("At least one preferred language is required");
-    if (!availability) throw new Error("Availability is required");
+      throw new Error('At least one preferred language is required');
+    if (!availability) throw new Error('Availability is required');
 
     const resolvedUserId = user_id ?? userId ?? null;
     const volId = volunteer_id || volunteerId || (await generateVolunteerId());
@@ -122,9 +114,9 @@ export class VolunteersService {
         gender: gender || null,
         address: address || null,
         occupation: occupation || null,
-        skills: Array.isArray(skills) ? skills.join(",") : skills || null,
+        skills: Array.isArray(skills) ? skills.join(',') : skills || null,
         preferred_languages: Array.isArray(resolvedLanguages)
-          ? resolvedLanguages.join(",")
+          ? resolvedLanguages.join(',')
           : resolvedLanguages || null,
         availability: availability || null,
         status,
@@ -138,7 +130,7 @@ export class VolunteersService {
 
   static async updateVolunteer(id: string, dataParams: any) {
     const existing = await prisma.volunteers.findUnique({ where: { id } });
-    if (!existing) throw new Error("Volunteer not found");
+    if (!existing) throw new Error('Volunteer not found');
 
     const {
       name,
@@ -174,20 +166,16 @@ export class VolunteersService {
     if (gender !== undefined) data.gender = gender;
     if (address !== undefined) data.address = address;
     if (occupation !== undefined) data.occupation = occupation;
-    if (skills !== undefined)
-      data.skills = Array.isArray(skills) ? skills.join(",") : skills;
+    if (skills !== undefined) data.skills = Array.isArray(skills) ? skills.join(',') : skills;
     if (resolvedLanguages !== undefined)
       data.preferred_languages = Array.isArray(resolvedLanguages)
-        ? resolvedLanguages.join(",")
+        ? resolvedLanguages.join(',')
         : resolvedLanguages;
     if (availability !== undefined) data.availability = availability;
     if (status !== undefined) data.status = status;
-    if (resolvedProfilePicture !== undefined)
-      data.profile_picture = resolvedProfilePicture;
-    if (resolvedVolunteerId !== undefined)
-      data.volunteer_id = resolvedVolunteerId;
-    if (documents !== undefined)
-      data.documents = documents ? JSON.stringify(documents) : null;
+    if (resolvedProfilePicture !== undefined) data.profile_picture = resolvedProfilePicture;
+    if (resolvedVolunteerId !== undefined) data.volunteer_id = resolvedVolunteerId;
+    if (documents !== undefined) data.documents = documents ? JSON.stringify(documents) : null;
 
     if (Object.keys(data).length > 0) {
       data.updated_at = new Date().toISOString();
@@ -202,7 +190,7 @@ export class VolunteersService {
 
   static async deleteVolunteer(id: string) {
     const existing = await prisma.volunteers.findUnique({ where: { id } });
-    if (!existing) throw new Error("Volunteer not found");
+    if (!existing) throw new Error('Volunteer not found');
 
     await prisma.volunteers.delete({ where: { id } });
     return true;
