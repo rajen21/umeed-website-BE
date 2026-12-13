@@ -3,36 +3,45 @@ import { v4 as uuidv4 } from "uuid";
 
 let configured = false;
 
+function readEnvVar(name: string): string | undefined {
+  const raw = process.env[name]?.trim();
+  if (!raw) return undefined;
+  // Strip accidental surrounding quotes from copied .env / dashboard values
+  return raw.replace(/^(['"])(.*)\1$/, "$2").trim() || undefined;
+}
+
 /** Lazily configure Cloudinary so Docker/CI builds succeed without runtime credentials. */
 function ensureCloudinaryConfigured(): void {
   if (configured) return;
 
-  const cloudinaryUrl = process.env.CLOUDINARY_URL?.trim();
-  const cloudName = process.env.CLOUDINARY_CLOUD_NAME?.trim();
-  const apiKey = process.env.CLOUDINARY_API_KEY?.trim();
-  const apiSecret = process.env.CLOUDINARY_API_SECRET?.trim();
+  const cloudName = readEnvVar("CLOUDINARY_CLOUD_NAME");
+  const apiKey = readEnvVar("CLOUDINARY_API_KEY");
+  const apiSecret = readEnvVar("CLOUDINARY_API_SECRET");
+  const cloudinaryUrl = readEnvVar("CLOUDINARY_URL");
 
-  if (cloudinaryUrl) {
-    // CLOUDINARY_URL is automatically read by the SDK when present,
-    // and we still enforce secure HTTPS URLs.
-    cloudinary.config({ secure: true });
+  if (cloudName && apiKey && apiSecret) {
+    cloudinary.config({
+      cloud_name: cloudName,
+      api_key: apiKey,
+      api_secret: apiSecret,
+      secure: true,
+    });
     configured = true;
     return;
   }
 
-  if (!cloudName || !apiKey || !apiSecret) {
-    throw new Error(
-      "Cloudinary configuration is missing. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET (or CLOUDINARY_URL).",
-    );
+  if (cloudinaryUrl) {
+    cloudinary.config({
+      cloudinary_url: cloudinaryUrl,
+      secure: true,
+    });
+    configured = true;
+    return;
   }
 
-  cloudinary.config({
-    cloud_name: cloudName,
-    api_key: apiKey,
-    api_secret: apiSecret,
-    secure: true,
-  });
-  configured = true;
+  throw new Error(
+    "Cloudinary configuration is missing. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET (or CLOUDINARY_URL).",
+  );
 }
 
 type CloudinaryResourceType = "image" | "video" | "raw";
