@@ -1,14 +1,14 @@
-import prismaInstance from "../../db/index.js";
+import prismaInstance from '../../db/index.js';
 const prisma = prismaInstance!;
-import { v4 as uuidv4 } from "uuid";
-import { AttendanceStatus } from "@prisma/client";
+import { v4 as uuidv4 } from 'uuid';
+import { AttendanceStatus } from '@prisma/client';
 
 type AttendanceRow = { status: string; remark: string | null };
 
 function normalizeRemark(remark: string | null | undefined): string | null {
   if (remark === undefined || remark === null) return null;
   const trimmed = String(remark).trim();
-  return trimmed === "" ? null : trimmed;
+  return trimmed === '' ? null : trimmed;
 }
 
 /** Skip DB write when status/remark match what is already stored. */
@@ -36,8 +36,7 @@ async function ensurePresentAttendance(
   }
 }
 
-const UUID_REGEX =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function formatStudentAssignment<
   T extends {
@@ -62,12 +61,10 @@ async function resolveAssignmentSessionDate(
   });
 
   if (!session) {
-    throw new Error("Session not found");
+    throw new Error('Session not found');
   }
 
-  return sessionDate
-    ? new Date(sessionDate)
-    : (session.session_date ?? session.date);
+  return sessionDate ? new Date(sessionDate) : (session.session_date ?? session.date);
 }
 
 async function markVolunteerPresentTx(
@@ -106,9 +103,7 @@ async function markVolunteerPresentTx(
 
 export class AttendanceService {
   // ================= ALIAS HANDLERS =================
-  static async getStudentAttendanceAlias(
-    filters: { sessionId?: string; studentId?: string } = {},
-  ) {
+  static async getStudentAttendanceAlias(filters: { sessionId?: string; studentId?: string } = {}) {
     const where: any = {};
     if (filters.sessionId) where.session_id = String(filters.sessionId);
     if (filters.studentId) where.student_id = String(filters.studentId);
@@ -118,9 +113,7 @@ export class AttendanceService {
     return await prisma.student_attendance.findMany({
       where,
       include: { student: { select: { full_name: true, class_grade: true } } },
-      orderBy: hasFilter
-        ? { student: { full_name: "asc" } }
-        : { marked_at: "desc" },
+      orderBy: hasFilter ? { student: { full_name: 'asc' } } : { marked_at: 'desc' },
       ...(hasFilter ? {} : { take: 100 }),
     });
   }
@@ -137,9 +130,7 @@ export class AttendanceService {
     return await prisma.volunteer_attendance.findMany({
       where,
       include: { volunteer: { select: { name: true } } },
-      orderBy: hasFilter
-        ? { volunteer: { name: "asc" } }
-        : { marked_at: "desc" },
+      orderBy: hasFilter ? { volunteer: { name: 'asc' } } : { marked_at: 'desc' },
       ...(hasFilter ? {} : { take: 100 }),
     });
   }
@@ -149,7 +140,7 @@ export class AttendanceService {
     return await prisma.student_attendance.findMany({
       where: { session_id: sessionId },
       include: { student: { select: { full_name: true, class_grade: true } } },
-      orderBy: { student: { full_name: "asc" } },
+      orderBy: { student: { full_name: 'asc' } },
     });
   }
 
@@ -163,7 +154,7 @@ export class AttendanceService {
     userId: string,
   ) {
     if (!data.sessionId || !data.studentId || !data.status) {
-      throw new Error("Session ID, student ID, and status are required");
+      throw new Error('Session ID, student ID, and status are required');
     }
 
     const existing = await prisma.student_attendance.findFirst({
@@ -206,7 +197,7 @@ export class AttendanceService {
     userId: string,
   ) {
     if (!sessionId || !Array.isArray(attendanceRecords)) {
-      throw new Error("Session ID and attendance records are required");
+      throw new Error('Session ID and attendance records are required');
     }
 
     if (attendanceRecords.length === 0) {
@@ -225,9 +216,7 @@ export class AttendanceService {
           },
         });
 
-        const byStudentId = new Map(
-          existingRows.map((row) => [row.student_id, row]),
-        );
+        const byStudentId = new Map(existingRows.map((row) => [row.student_id, row]));
 
         const recordsToCreate: any[] = [];
         const recordsToUpdate: any[] = [];
@@ -430,7 +419,7 @@ export class AttendanceService {
     userId: string,
   ) {
     if (!sessionId || !Array.isArray(attendanceRecords)) {
-      throw new Error("Session ID and attendance records are required");
+      throw new Error('Session ID and attendance records are required');
     }
 
     if (attendanceRecords.length === 0) {
@@ -449,9 +438,7 @@ export class AttendanceService {
           },
         });
 
-        const byVolunteerId = new Map(
-          existingRows.map((row) => [row.volunteer_id, row]),
-        );
+        const byVolunteerId = new Map(existingRows.map((row) => [row.volunteer_id, row]));
 
         const recordsToCreate: {
           id: string;
@@ -538,7 +525,7 @@ export class AttendanceService {
     return await prisma.volunteer_attendance.findMany({
       where: { session_id: sessionId },
       include: { volunteer: { select: { name: true } } },
-      orderBy: { volunteer: { name: "asc" } },
+      orderBy: { volunteer: { name: 'asc' } },
     });
   }
 
@@ -552,7 +539,7 @@ export class AttendanceService {
     userId: string,
   ) {
     if (!data.sessionId || !data.volunteerId || !data.status) {
-      throw new Error("Session ID, volunteer ID, and status are required");
+      throw new Error('Session ID, volunteer ID, and status are required');
     }
 
     const existing = await prisma.volunteer_attendance.findFirst({
@@ -597,7 +584,7 @@ export class AttendanceService {
         volunteers: { select: { name: true } },
         students: { select: { full_name: true } },
       },
-      orderBy: { created_at: "desc" },
+      orderBy: { created_at: 'desc' },
     });
     return rows.map(formatStudentAssignment);
   }
@@ -620,7 +607,7 @@ export class AttendanceService {
           },
         },
       },
-      orderBy: { session_date: "desc" },
+      orderBy: { session_date: 'desc' },
     });
     return rows.map(formatStudentAssignment);
   }
@@ -639,7 +626,7 @@ export class AttendanceService {
     userId?: string,
   ) {
     if (!data.sessionId || !data.volunteerId || !data.studentId) {
-      throw new Error("Session ID, volunteer ID, and student ID are required");
+      throw new Error('Session ID, volunteer ID, and student ID are required');
     }
 
     const markedBy = userId ?? null;
@@ -677,11 +664,9 @@ export class AttendanceService {
             existing.session_id === data.sessionId &&
             existing.volunteer_id === data.volunteerId
           ) {
-            throw new Error("Assignment already exists");
+            throw new Error('Assignment already exists');
           }
-          throw new Error(
-            "Student is already assigned to a volunteer on this session date",
-          );
+          throw new Error('Student is already assigned to a volunteer on this session date');
         }
 
         const assignment = await tx.student_assignments.create({
@@ -694,7 +679,7 @@ export class AttendanceService {
             subject: normalizeRemark(data.subject),
             topic: normalizeRemark(data.topic),
             notes: normalizeRemark(data.notes),
-            status: normalizeRemark(data.status) ?? "assigned",
+            status: normalizeRemark(data.status) ?? 'assigned',
           },
           include: {
             volunteers: { select: { name: true } },
@@ -702,12 +687,7 @@ export class AttendanceService {
           },
         });
 
-        await markVolunteerPresentTx(
-          tx,
-          data.sessionId,
-          data.volunteerId,
-          markedBy,
-        );
+        await markVolunteerPresentTx(tx, data.sessionId, data.volunteerId, markedBy);
 
         await ensurePresentAttendance(
           () =>
@@ -762,7 +742,7 @@ export class AttendanceService {
     userId?: string,
   ) {
     if (!data.sessionId || !data.volunteerId || !data.studentIds?.length) {
-      throw new Error("Session ID, volunteer ID, and student IDs are required");
+      throw new Error('Session ID, volunteer ID, and student IDs are required');
     }
 
     const markedBy = userId ?? null;
@@ -775,7 +755,7 @@ export class AttendanceService {
     const subject = normalizeRemark(data.subject);
     const topic = normalizeRemark(data.topic);
     const notes = normalizeRemark(data.notes);
-    const status = normalizeRemark(data.status) ?? "assigned";
+    const status = normalizeRemark(data.status) ?? 'assigned';
 
     return await prisma.$transaction(
       async (tx) => {
@@ -795,12 +775,8 @@ export class AttendanceService {
           select: { student_id: true },
         });
 
-        const alreadyAssignedIds = new Set(
-          existingAssignments.map((row) => row.student_id),
-        );
-        const toAssignIds = uniqueStudentIds.filter(
-          (id) => !alreadyAssignedIds.has(id),
-        );
+        const alreadyAssignedIds = new Set(existingAssignments.map((row) => row.student_id));
+        const toAssignIds = uniqueStudentIds.filter((id) => !alreadyAssignedIds.has(id));
         const skipped = uniqueStudentIds.length - toAssignIds.length;
 
         if (toAssignIds.length === 0) {
@@ -821,12 +797,7 @@ export class AttendanceService {
           })),
         });
 
-        await markVolunteerPresentTx(
-          tx,
-          data.sessionId,
-          data.volunteerId,
-          markedBy,
-        );
+        await markVolunteerPresentTx(tx, data.sessionId, data.volunteerId, markedBy);
 
         const existingStudentAttendance = await tx.student_attendance.findMany({
           where: {
@@ -890,7 +861,7 @@ export class AttendanceService {
     },
   ) {
     if (!UUID_REGEX.test(id)) {
-      throw new Error("Assignment not found");
+      throw new Error('Assignment not found');
     }
 
     const existing = await prisma.student_assignments.findUnique({
@@ -898,24 +869,18 @@ export class AttendanceService {
     });
 
     if (!existing) {
-      throw new Error("Assignment not found");
+      throw new Error('Assignment not found');
     }
 
     const updated = await prisma.student_assignments.update({
       where: { id },
       data: {
         ...(data.volunteerId ? { volunteer_id: data.volunteerId } : {}),
-        ...(data.subject !== undefined
-          ? { subject: normalizeRemark(data.subject) }
-          : {}),
-        ...(data.topic !== undefined
-          ? { topic: normalizeRemark(data.topic) }
-          : {}),
-        ...(data.notes !== undefined
-          ? { notes: normalizeRemark(data.notes) }
-          : {}),
+        ...(data.subject !== undefined ? { subject: normalizeRemark(data.subject) } : {}),
+        ...(data.topic !== undefined ? { topic: normalizeRemark(data.topic) } : {}),
+        ...(data.notes !== undefined ? { notes: normalizeRemark(data.notes) } : {}),
         ...(data.status !== undefined
-          ? { status: normalizeRemark(data.status) ?? "assigned" }
+          ? { status: normalizeRemark(data.status) ?? 'assigned' }
           : {}),
       },
       include: {
@@ -929,7 +894,7 @@ export class AttendanceService {
 
   static async deleteSessionAssignment(id: string) {
     if (!UUID_REGEX.test(id)) {
-      throw new Error("Assignment not found");
+      throw new Error('Assignment not found');
     }
 
     const existing = await prisma.student_assignments.findUnique({
@@ -937,7 +902,7 @@ export class AttendanceService {
     });
 
     if (!existing) {
-      throw new Error("Assignment not found");
+      throw new Error('Assignment not found');
     }
 
     await prisma.student_assignments.delete({ where: { id } });

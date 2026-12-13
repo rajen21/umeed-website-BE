@@ -1,11 +1,8 @@
-import { Request, Response } from "express";
-import { AppsScriptEmailService } from "../notifications/appsScriptEmail.service.js";
+import { Request, Response } from 'express';
+import { AppsScriptEmailService } from '../notifications/appsScriptEmail.service.js';
 
 export class VolunteerEmailController {
-  static async sendVolunteerEmail(
-    req: Request,
-    res: Response,
-  ): Promise<Response> {
+  static async sendVolunteerEmail(req: Request, res: Response): Promise<Response> {
     try {
       const { toEmail, toName, loginLink, tempPassword } = req.body;
 
@@ -13,20 +10,20 @@ export class VolunteerEmailController {
       if (!toEmail || !toName || !loginLink || !tempPassword) {
         return res.status(400).json({
           success: false,
-          message: "All fields are required",
+          message: 'All fields are required',
         });
       }
 
       // Type validation
       if (
-        typeof toEmail !== "string" ||
-        typeof toName !== "string" ||
-        typeof loginLink !== "string" ||
-        typeof tempPassword !== "string"
+        typeof toEmail !== 'string' ||
+        typeof toName !== 'string' ||
+        typeof loginLink !== 'string' ||
+        typeof tempPassword !== 'string'
       ) {
         return res.status(400).json({
           success: false,
-          message: "Invalid request data",
+          message: 'Invalid request data',
         });
       }
 
@@ -36,7 +33,7 @@ export class VolunteerEmailController {
       if (!emailRegex.test(toEmail)) {
         return res.status(400).json({
           success: false,
-          message: "Invalid email address",
+          message: 'Invalid email address',
         });
       }
 
@@ -44,7 +41,7 @@ export class VolunteerEmailController {
       if (!toName.trim() || toName.length > 150) {
         return res.status(400).json({
           success: false,
-          message: "Invalid volunteer name",
+          message: 'Invalid volunteer name',
         });
       }
 
@@ -52,7 +49,7 @@ export class VolunteerEmailController {
       if (tempPassword.length < 8 || tempPassword.length > 128) {
         return res.status(400).json({
           success: false,
-          message: "Invalid temporary password",
+          message: 'Invalid temporary password',
         });
       }
 
@@ -64,17 +61,14 @@ export class VolunteerEmailController {
       } catch {
         return res.status(400).json({
           success: false,
-          message: "Invalid login URL",
+          message: 'Invalid login URL',
         });
       }
 
-      if (
-        parsedUrl.protocol !== "https:" ||
-        parsedUrl.hostname !== "www.umeedchildfoundation.in"
-      ) {
+      if (parsedUrl.protocol !== 'https:' || parsedUrl.hostname !== 'www.umeedchildfoundation.in') {
         return res.status(400).json({
           success: false,
-          message: "Invalid login URL",
+          message: 'Invalid login URL',
         });
       }
 
@@ -87,14 +81,14 @@ export class VolunteerEmailController {
 
       return res.status(200).json({
         success: true,
-        message: result.message || "Email sent successfully",
+        message: result.message || 'Email sent successfully',
       });
     } catch (error) {
-      console.error("Volunteer email error:", error);
+      console.error('Volunteer email error:', error);
 
       return res.status(502).json({
         success: false,
-        message: "Unable to send volunteer email",
+        message: 'Unable to send volunteer email',
       });
     }
   }

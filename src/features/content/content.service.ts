@@ -1,13 +1,13 @@
-import prismaInstance from "../../db/index.js";
+import prismaInstance from '../../db/index.js';
 const prisma = prismaInstance!;
-import { ContentType } from "@prisma/client";
-import { v4 as uuidv4 } from "uuid";
+import { ContentType } from '@prisma/client';
+import { v4 as uuidv4 } from 'uuid';
 
 export class ContentService {
   static async getAllContent() {
     const result = await prisma.site_content.findMany({
       select: { section: true, key: true, value: true },
-      orderBy: [{ section: "asc" }, { key: "asc" }],
+      orderBy: [{ section: 'asc' }, { key: 'asc' }],
     });
 
     const content: Record<string, Record<string, string | null>> = {};
@@ -39,13 +39,8 @@ export class ContentService {
     return content;
   }
 
-  static async upsertContent(
-    section: string,
-    key: string,
-    value: string,
-    type: string = "text",
-  ) {
-    if (!section || !key) throw new Error("Section and key are required");
+  static async upsertContent(section: string, key: string, value: string, type: string = 'text') {
+    if (!section || !key) throw new Error('Section and key are required');
 
     const existing = await prisma.site_content.findFirst({
       where: { section, key },
@@ -68,11 +63,11 @@ export class ContentService {
   }
 
   static async upsertBulkContent(items: any[]) {
-    if (!Array.isArray(items)) throw new Error("Items must be an array");
+    if (!Array.isArray(items)) throw new Error('Items must be an array');
 
     await prisma.$transaction(async (tx) => {
       for (const item of items) {
-        const { section, key, value, type = "text" } = item;
+        const { section, key, value, type = 'text' } = item;
         if (!section || !key) continue;
 
         const existing = await tx.site_content.findFirst({

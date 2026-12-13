@@ -1,15 +1,15 @@
-import prismaInstance from "../../db/index.js";
+import prismaInstance from '../../db/index.js';
 const prisma = prismaInstance!;
-import { VolunteerStatus } from "@prisma/client";
-import { v4 as uuidv4 } from "uuid";
-import { AppsScriptEmailService } from "../notifications/appsScriptEmail.service.js";
+import { VolunteerStatus } from '@prisma/client';
+import { v4 as uuidv4 } from 'uuid';
+import { AppsScriptEmailService } from '../notifications/appsScriptEmail.service.js';
 
 function formatListField(value: string | null): string | null {
   if (!value) return null;
   try {
     const parsed = JSON.parse(value);
     if (Array.isArray(parsed)) {
-      return parsed.filter(Boolean).join(", ") || null;
+      return parsed.filter(Boolean).join(', ') || null;
     }
   } catch {
     // Plain string value; return as-is
@@ -26,7 +26,7 @@ export class ApplicationsService {
 
     return await prisma.volunteer_applications.findMany({
       where,
-      orderBy: { created_at: "desc" },
+      orderBy: { created_at: 'desc' },
     });
   }
 
@@ -56,16 +56,16 @@ export class ApplicationsService {
       motivation,
       skills_subjects,
       preferred_languages,
-      status = "pending",
+      status = 'pending',
     } = dataParams;
 
-    if (!full_name || !email) throw new Error("Name and email are required");
+    if (!full_name || !email) throw new Error('Name and email are required');
 
     const isApplicantExist = await prisma.volunteer_applications.findFirst({
       where: {
         email: email.toLowerCase().trim(),
         status: {
-          notIn: ["inactive", "rejected"],
+          notIn: ['inactive', 'rejected'],
         },
       },
       select: {
@@ -80,9 +80,7 @@ export class ApplicationsService {
       : preferred_languages;
 
     if (isApplicantExist) {
-      throw new Error(
-        "A volunteer application with this email address already exists.",
-      );
+      throw new Error('A volunteer application with this email address already exists.');
     }
 
     const createdApplication = await prisma.volunteer_applications.create({
@@ -109,8 +107,8 @@ export class ApplicationsService {
   }
 
   private static getAdminNotificationRecipients(): string[] {
-    const configuredEmails = (process.env.ADMIN_NOTIFICATION_EMAIL || "")
-      .split(",")
+    const configuredEmails = (process.env.ADMIN_NOTIFICATION_EMAIL || '')
+      .split(',')
       .map((item) => item.trim().toLowerCase())
       .filter(Boolean);
 
@@ -130,7 +128,7 @@ export class ApplicationsService {
   }): Promise<void> {
     if (!AppsScriptEmailService.isConfigured()) {
       console.warn(
-        "[Applications] Skipping admin notification email: APPS_SCRIPT_URL or APPS_SCRIPT_SECRET is not configured",
+        '[Applications] Skipping admin notification email: APPS_SCRIPT_URL or APPS_SCRIPT_SECRET is not configured',
       );
       return;
     }
@@ -138,15 +136,15 @@ export class ApplicationsService {
     const recipients = this.getAdminNotificationRecipients();
     if (!recipients.length) {
       console.warn(
-        "[Applications] Skipping admin notification email: ADMIN_NOTIFICATION_EMAIL is not configured",
+        '[Applications] Skipping admin notification email: ADMIN_NOTIFICATION_EMAIL is not configured',
       );
       return;
     }
 
     try {
       const frontendBaseUrl = (
-        process.env.FRONTEND_URL || "https://www.umeedchildfoundation.in"
-      ).replace(/\/$/, "");
+        process.env.FRONTEND_URL || 'https://www.umeedchildfoundation.in'
+      ).replace(/\/$/, '');
       const applicationsUrl = `${frontendBaseUrl}/dashboard/applications`;
 
       const skills = formatListField(application.skills_subjects);
@@ -171,7 +169,7 @@ export class ApplicationsService {
       );
 
       results.forEach((result, index) => {
-        if (result.status === "rejected") {
+        if (result.status === 'rejected') {
           console.error(
             `[Applications] Failed to send admin notification email to ${recipients[index]}:`,
             result.reason,
@@ -179,23 +177,16 @@ export class ApplicationsService {
         }
       });
     } catch (error) {
-      console.error(
-        "[Applications] Failed to dispatch admin notification email:",
-        error,
-      );
+      console.error('[Applications] Failed to dispatch admin notification email:', error);
     }
   }
 
-  static async updateApplicationStatus(
-    id: string,
-    status: string,
-    reviewedBy?: string,
-  ) {
+  static async updateApplicationStatus(id: string, status: string, reviewedBy?: string) {
     const existing = await prisma.volunteer_applications.findUnique({
       where: { id },
     });
 
-    if (!existing) throw new Error("Application not found");
+    if (!existing) throw new Error('Application not found');
 
     if (!status) return existing;
 
@@ -215,7 +206,7 @@ export class ApplicationsService {
       where: { id },
     });
 
-    if (!existing) throw new Error("Application not found");
+    if (!existing) throw new Error('Application not found');
 
     await prisma.volunteer_applications.delete({
       where: { id },

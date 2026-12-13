@@ -1,13 +1,8 @@
-import Joi from "joi";
+import Joi from 'joi';
 
-const attendanceStatus = Joi.string().valid(
-  "present",
-  "absent",
-  "late",
-  "excused",
-);
+const attendanceStatus = Joi.string().valid('present', 'absent', 'late', 'excused');
 
-const optionalRemark = Joi.string().trim().allow("", null).optional();
+const optionalRemark = Joi.string().trim().allow('', null).optional();
 
 const studentRecord = Joi.object({
   studentId: Joi.string().optional(),
@@ -17,8 +12,8 @@ const studentRecord = Joi.object({
 }).custom((record, helpers) => {
   const studentId = record.studentId || record.student_id;
   if (!studentId) {
-    return helpers.error("any.custom", {
-      message: "studentId is required on each record",
+    return helpers.error('any.custom', {
+      message: 'studentId is required on each record',
     });
   }
   return { studentId, status: record.status, remark: record.remark };
@@ -32,8 +27,8 @@ const volunteerRecord = Joi.object({
 }).custom((record, helpers) => {
   const volunteerId = record.volunteerId || record.volunteer_id;
   if (!volunteerId) {
-    return helpers.error("any.custom", {
-      message: "volunteerId is required on each record",
+    return helpers.error('any.custom', {
+      message: 'volunteerId is required on each record',
     });
   }
   return { volunteerId, status: record.status, remark: record.remark };
@@ -60,8 +55,8 @@ export const attendanceValidators = {
     const sessionId = normalizeSessionId(body);
     const studentId = body.studentId || body.student_id;
     if (!sessionId || !studentId) {
-      return helpers.error("any.custom", {
-        message: "sessionId and studentId are required",
+      return helpers.error('any.custom', {
+        message: 'sessionId and studentId are required',
       });
     }
     return { sessionId, studentId, status: body.status, remark: body.remark };
@@ -77,11 +72,11 @@ export const attendanceValidators = {
     const sessionId = normalizeSessionId(body);
     const rawRecords = normalizeRecords(body);
     if (!sessionId) {
-      return helpers.error("any.custom", { message: "sessionId is required" });
+      return helpers.error('any.custom', { message: 'sessionId is required' });
     }
     if (!Array.isArray(rawRecords)) {
-      return helpers.error("any.custom", {
-        message: "attendanceRecords is required",
+      return helpers.error('any.custom', {
+        message: 'attendanceRecords is required',
       });
     }
     const attendanceRecords: {
@@ -92,7 +87,7 @@ export const attendanceValidators = {
     for (const record of rawRecords) {
       const parsed = studentRecord.validate(record);
       if (parsed.error) {
-        return helpers.error("any.custom", { message: parsed.error.message });
+        return helpers.error('any.custom', { message: parsed.error.message });
       }
       attendanceRecords.push(
         parsed.value as {
@@ -115,11 +110,11 @@ export const attendanceValidators = {
     const sessionId = normalizeSessionId(body);
     const rawRecords = normalizeRecords(body);
     if (!sessionId) {
-      return helpers.error("any.custom", { message: "sessionId is required" });
+      return helpers.error('any.custom', { message: 'sessionId is required' });
     }
     if (!Array.isArray(rawRecords)) {
-      return helpers.error("any.custom", {
-        message: "attendanceRecords is required",
+      return helpers.error('any.custom', {
+        message: 'attendanceRecords is required',
       });
     }
     const attendanceRecords: {
@@ -130,7 +125,7 @@ export const attendanceValidators = {
     for (const record of rawRecords) {
       const parsed = volunteerRecord.validate(record);
       if (parsed.error) {
-        return helpers.error("any.custom", { message: parsed.error.message });
+        return helpers.error('any.custom', { message: parsed.error.message });
       }
       attendanceRecords.push(
         parsed.value as {
@@ -154,8 +149,8 @@ export const attendanceValidators = {
     const sessionId = normalizeSessionId(body);
     const volunteerId = body.volunteerId || body.volunteer_id;
     if (!sessionId || !volunteerId) {
-      return helpers.error("any.custom", {
-        message: "sessionId and volunteerId are required",
+      return helpers.error('any.custom', {
+        message: 'sessionId and volunteerId are required',
       });
     }
     return { sessionId, volunteerId, status: body.status, remark: body.remark };
@@ -170,17 +165,17 @@ export const attendanceValidators = {
     student_id: Joi.string().optional(),
     sessionDate: Joi.alternatives().try(Joi.date(), Joi.string()).optional(),
     session_date: Joi.alternatives().try(Joi.date(), Joi.string()).optional(),
-    subject: Joi.string().trim().max(100).allow("", null).optional(),
-    topic: Joi.string().trim().max(255).allow("", null).optional(),
-    notes: Joi.string().trim().allow("", null).optional(),
-    status: Joi.string().trim().max(20).allow("", null).optional(),
+    subject: Joi.string().trim().max(100).allow('', null).optional(),
+    topic: Joi.string().trim().max(255).allow('', null).optional(),
+    notes: Joi.string().trim().allow('', null).optional(),
+    status: Joi.string().trim().max(20).allow('', null).optional(),
   }).custom((body, helpers) => {
     const sessionId = normalizeSessionId(body);
     const volunteerId = body.volunteerId || body.volunteer_id;
     const studentId = body.studentId || body.student_id;
     if (!sessionId || !volunteerId || !studentId) {
-      return helpers.error("any.custom", {
-        message: "sessionId, volunteerId, and studentId are required",
+      return helpers.error('any.custom', {
+        message: 'sessionId, volunteerId, and studentId are required',
       });
     }
     return {
@@ -201,29 +196,20 @@ export const attendanceValidators = {
     volunteerId: Joi.string().optional(),
     volunteer_id: Joi.string().optional(),
     studentIds: Joi.array().items(Joi.string().trim().min(1)).min(1).optional(),
-    student_ids: Joi.array()
-      .items(Joi.string().trim().min(1))
-      .min(1)
-      .optional(),
+    student_ids: Joi.array().items(Joi.string().trim().min(1)).min(1).optional(),
     sessionDate: Joi.alternatives().try(Joi.date(), Joi.string()).optional(),
     session_date: Joi.alternatives().try(Joi.date(), Joi.string()).optional(),
-    subject: Joi.string().trim().max(100).allow("", null).optional(),
-    topic: Joi.string().trim().max(255).allow("", null).optional(),
-    notes: Joi.string().trim().allow("", null).optional(),
-    status: Joi.string().trim().max(20).allow("", null).optional(),
+    subject: Joi.string().trim().max(100).allow('', null).optional(),
+    topic: Joi.string().trim().max(255).allow('', null).optional(),
+    notes: Joi.string().trim().allow('', null).optional(),
+    status: Joi.string().trim().max(20).allow('', null).optional(),
   }).custom((body, helpers) => {
     const sessionId = normalizeSessionId(body);
     const volunteerId = body.volunteerId || body.volunteer_id;
-    const rawStudentIds = (body.studentIds || body.student_ids) as
-      string[] | undefined;
-    if (
-      !sessionId ||
-      !volunteerId ||
-      !Array.isArray(rawStudentIds) ||
-      rawStudentIds.length === 0
-    ) {
-      return helpers.error("any.custom", {
-        message: "sessionId, volunteerId, and studentIds are required",
+    const rawStudentIds = (body.studentIds || body.student_ids) as string[] | undefined;
+    if (!sessionId || !volunteerId || !Array.isArray(rawStudentIds) || rawStudentIds.length === 0) {
+      return helpers.error('any.custom', {
+        message: 'sessionId, volunteerId, and studentIds are required',
       });
     }
     return {
@@ -241,10 +227,10 @@ export const attendanceValidators = {
   updateAssignment: Joi.object({
     volunteerId: Joi.string().optional(),
     volunteer_id: Joi.string().optional(),
-    subject: Joi.string().trim().max(100).allow("", null).optional(),
-    topic: Joi.string().trim().max(255).allow("", null).optional(),
-    notes: Joi.string().trim().allow("", null).optional(),
-    status: Joi.string().trim().max(20).allow("", null).optional(),
+    subject: Joi.string().trim().max(100).allow('', null).optional(),
+    topic: Joi.string().trim().max(255).allow('', null).optional(),
+    notes: Joi.string().trim().allow('', null).optional(),
+    status: Joi.string().trim().max(20).allow('', null).optional(),
   }).custom((body) => {
     const volunteerId = body.volunteerId || body.volunteer_id;
     return {

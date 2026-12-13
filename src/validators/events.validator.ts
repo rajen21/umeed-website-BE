@@ -1,4 +1,4 @@
-import Joi from "joi";
+import Joi from 'joi';
 
 export const eventValidators = {
   create: Joi.object({
@@ -8,10 +8,8 @@ export const eventValidators = {
     event_date: Joi.string().isoDate().optional(),
     eventDate: Joi.string().isoDate().optional(),
     location: Joi.string().optional(),
-    tags: Joi.alternatives()
-      .try(Joi.string(), Joi.array().items(Joi.string()))
-      .optional(),
-  }).or("date", "event_date", "eventDate"),
+    tags: Joi.alternatives().try(Joi.string(), Joi.array().items(Joi.string())).optional(),
+  }).or('date', 'event_date', 'eventDate'),
 
   update: Joi.object({
     title: Joi.string().optional(),
@@ -20,8 +18,6 @@ export const eventValidators = {
     event_date: Joi.string().isoDate().optional(),
     eventDate: Joi.string().isoDate().optional(),
     location: Joi.string().optional(),
-    tags: Joi.alternatives()
-      .try(Joi.string(), Joi.array().items(Joi.string()))
-      .optional(),
+    tags: Joi.alternatives().try(Joi.string(), Joi.array().items(Joi.string())).optional(),
   }),
 };

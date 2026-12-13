@@ -1,6 +1,6 @@
-import chalk from "chalk";
-import { Request, Response } from "express";
-import { AuthService } from "./auth.service.js";
+import chalk from 'chalk';
+import { Request, Response } from 'express';
+import { AuthService } from './auth.service.js';
 
 export class AuthController {
   static async register(req: Request, res: Response) {
@@ -11,17 +11,17 @@ export class AuthController {
         fullName: req.body.fullName,
       });
       res.status(201).json({
-        message: "User created successfully",
+        message: 'User created successfully',
         token: result.token,
         user: result.user,
       });
     } catch (error: any) {
-      console.error(chalk.red("[Auth] Register error:"), error);
-      if (error.message === "Email and password are required")
+      console.error(chalk.red('[Auth] Register error:'), error);
+      if (error.message === 'Email and password are required')
         return res.status(400).json({ error: error.message });
-      if (error.message === "User already exists")
+      if (error.message === 'User already exists')
         return res.status(409).json({ error: error.message });
-      res.status(500).json({ error: "Registration failed" });
+      res.status(500).json({ error: 'Registration failed' });
     }
   }
 
@@ -33,12 +33,12 @@ export class AuthController {
       });
       res.json(result);
     } catch (error: any) {
-      console.error(chalk.red("[Auth] Login error:"), error);
-      if (error.message === "Email and password are required")
+      console.error(chalk.red('[Auth] Login error:'), error);
+      if (error.message === 'Email and password are required')
         return res.status(400).json({ error: error.message });
-      if (error.message === "Invalid email or password")
+      if (error.message === 'Invalid email or password')
         return res.status(401).json({ error: error.message });
-      res.status(500).json({ error: "Login failed" });
+      res.status(500).json({ error: 'Login failed' });
     }
   }
 
@@ -47,10 +47,9 @@ export class AuthController {
       const result = await AuthService.getMe(req.user!.id);
       res.json(result);
     } catch (error: any) {
-      console.error(chalk.red("[Auth] Get me error:"), error);
-      if (error.message === "User not found")
-        return res.status(404).json({ error: error.message });
-      res.status(500).json({ error: "Failed to get user" });
+      console.error(chalk.red('[Auth] Get me error:'), error);
+      if (error.message === 'User not found') return res.status(404).json({ error: error.message });
+      res.status(500).json({ error: 'Failed to get user' });
     }
   }
 
@@ -64,8 +63,8 @@ export class AuthController {
       });
       res.json(result);
     } catch (error) {
-      console.error(chalk.red("[Auth] Update me error:"), error);
-      res.status(500).json({ error: "Failed to update profile" });
+      console.error(chalk.red('[Auth] Update me error:'), error);
+      res.status(500).json({ error: 'Failed to update profile' });
     }
   }
 
@@ -75,16 +74,15 @@ export class AuthController {
         currentPassword: req.body.currentPassword,
         newPassword: req.body.newPassword,
       });
-      res.json({ message: "Password changed successfully" });
+      res.json({ message: 'Password changed successfully' });
     } catch (error: any) {
-      console.error(chalk.red("[Auth] Change password error:"), error);
-      if (error.message === "Current and new password are required")
+      console.error(chalk.red('[Auth] Change password error:'), error);
+      if (error.message === 'Current and new password are required')
         return res.status(400).json({ error: error.message });
-      if (error.message === "User not found")
-        return res.status(404).json({ error: error.message });
-      if (error.message === "Current password is incorrect")
+      if (error.message === 'User not found') return res.status(404).json({ error: error.message });
+      if (error.message === 'Current password is incorrect')
         return res.status(401).json({ error: error.message });
-      res.status(500).json({ error: "Failed to change password" });
+      res.status(500).json({ error: 'Failed to change password' });
     }
   }
 }

@@ -1,31 +1,31 @@
-import { Request, Response, NextFunction } from "express";
-import chalk from "chalk";
-import { verifyToken, extractToken } from "../utils/jwt.js";
-import prisma from "../db/index.js";
+import { Request, Response, NextFunction } from 'express';
+import chalk from 'chalk';
+import { verifyToken, extractToken } from '../utils/jwt.js';
+import prisma from '../db/index.js';
 
 const TRANSIENT_DB_CODES = new Set([
-  "ETIMEDOUT",
-  "ECONNRESET",
-  "ECONNREFUSED",
-  "EPIPE",
-  "ENOTFOUND",
-  "EAI_AGAIN",
-  "P1001",
-  "P1008",
-  "P1017",
-  "57P01",
+  'ETIMEDOUT',
+  'ECONNRESET',
+  'ECONNREFUSED',
+  'EPIPE',
+  'ENOTFOUND',
+  'EAI_AGAIN',
+  'P1001',
+  'P1008',
+  'P1017',
+  '57P01',
 ]);
 
 function isTransientDbError(error: unknown): boolean {
-  if (!error || typeof error !== "object") return false;
+  if (!error || typeof error !== 'object') return false;
   const err = error as { code?: string; message?: string };
   if (err.code && TRANSIENT_DB_CODES.has(err.code)) return true;
-  const msg = (err.message ?? "").toLowerCase();
+  const msg = (err.message ?? '').toLowerCase();
   return (
-    msg.includes("etimedout") ||
-    msg.includes("connection terminated") ||
-    msg.includes("connection timeout") ||
-    msg.includes("server closed the connection")
+    msg.includes('etimedout') ||
+    msg.includes('connection terminated') ||
+    msg.includes('connection timeout') ||
+    msg.includes('server closed the connection')
   );
 }
 
@@ -41,11 +41,7 @@ async function findAuthUserWithRetry(userId: string) {
   } catch (error) {
     // Retry once on transient/stale pooled socket errors before failing.
     if (!isTransientDbError(error)) throw error;
-    console.warn(
-      chalk.yellow(
-        "[Auth] Transient DB error during auth lookup; retrying once",
-      ),
-    );
+    console.warn(chalk.yellow('[Auth] Transient DB error during auth lookup; retrying once'));
     return await query();
   }
 }
@@ -68,23 +64,19 @@ declare global {
 /**
  * Middleware that requires a valid JWT token
  */
-export async function requireAuth(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-): Promise<void> {
+export async function requireAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const token = extractToken(req.headers.authorization);
 
     if (!token) {
-      res.status(401).json({ error: "Authentication required" });
+      res.status(401).json({ error: 'Authentication required' });
       return;
     }
 
     const payload = verifyToken(token);
 
     if (!payload) {
-      res.status(401).json({ error: "Invalid or expired token" });
+      res.status(401).json({ error: 'Invalid or expired token' });
       return;
     }
 
@@ -92,7 +84,7 @@ export async function requireAuth(
     const user = await findAuthUserWithRetry(payload.userId);
 
     if (!user) {
-      res.status(401).json({ error: "User not found" });
+      res.status(401).json({ error: 'User not found' });
       return;
     }
 
@@ -106,25 +98,21 @@ export async function requireAuth(
 
     next();
   } catch (error) {
-    console.error(chalk.red("[Auth] requireAuth error:"), error);
+    console.error(chalk.red('[Auth] requireAuth error:'), error);
     if (isTransientDbError(error)) {
       res.status(503).json({
-        error: "Database temporarily unavailable. Please try again.",
+        error: 'Database temporarily unavailable. Please try again.',
       });
       return;
     }
-    res.status(500).json({ error: "Authentication failed" });
+    res.status(500).json({ error: 'Authentication failed' });
   }
 }
 
 /**
  * Optional auth - attaches user if token present, but doesn't require it
  */
-export async function optionalAuth(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-): Promise<void> {
+export async function optionalAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const token = extractToken(req.headers.authorization);
 
@@ -144,7 +132,7 @@ export async function optionalAuth(
       }
     }
   } catch (error) {
-    console.error(chalk.red("[Auth] optionalAuth error:"), error);
+    console.error(chalk.red('[Auth] optionalAuth error:'), error);
   }
 
   next();

@@ -1,4 +1,4 @@
-import Joi from "joi";
+import Joi from 'joi';
 
 export const sessionValidators = {
   create: Joi.object({
@@ -16,15 +16,13 @@ export const sessionValidators = {
 
     location: Joi.string().optional(),
     notes: Joi.string().optional(),
-    status: Joi.string()
-      .valid("scheduled", "completed", "cancelled")
-      .optional(),
+    status: Joi.string().valid('scheduled', 'completed', 'cancelled').optional(),
 
     rsvp_enabled: Joi.boolean().optional(),
     rsvpEnabled: Joi.boolean().optional(),
 
     userId: Joi.string().optional(),
-  }).or("date", "session_date", "sessionDate"),
+  }).or('date', 'session_date', 'sessionDate'),
 
   update: Joi.object({
     title: Joi.string().optional(),
@@ -41,9 +39,7 @@ export const sessionValidators = {
 
     location: Joi.string().optional(),
     notes: Joi.string().optional(),
-    status: Joi.string()
-      .valid("scheduled", "completed", "cancelled")
-      .optional(),
+    status: Joi.string().valid('scheduled', 'completed', 'cancelled').optional(),
 
     rsvp_enabled: Joi.boolean().optional(),
     rsvpEnabled: Joi.boolean().optional(),

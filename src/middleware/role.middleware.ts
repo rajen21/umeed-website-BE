@@ -4,9 +4,9 @@
  * Restricts access based on user roles
  */
 
-import { Request, Response, NextFunction } from "express";
+import { Request, Response, NextFunction } from 'express';
 
-type Role = "volunteer" | "admin" | "super_admin";
+type Role = 'volunteer' | 'admin' | 'super_admin';
 
 /**
  * Middleware that requires specific roles
@@ -14,20 +14,20 @@ type Role = "volunteer" | "admin" | "super_admin";
 export function requireRole(...allowedRoles: Role[]) {
   return (req: Request, res: Response, next: NextFunction): void => {
     if (!req.user) {
-      res.status(401).json({ error: "Authentication required" });
+      res.status(401).json({ error: 'Authentication required' });
       return;
     }
 
     const userRole = req.user.role as Role;
 
     // super_admin has access to everything
-    if (userRole === "super_admin") {
+    if (userRole === 'super_admin') {
       next();
       return;
     }
 
     if (!allowedRoles.includes(userRole)) {
-      res.status(403).json({ error: "Insufficient permissions" });
+      res.status(403).json({ error: 'Insufficient permissions' });
       return;
     }
 
@@ -38,18 +38,14 @@ export function requireRole(...allowedRoles: Role[]) {
 /**
  * Middleware that requires admin or super_admin role
  */
-export function requireAdmin(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-): void {
+export function requireAdmin(req: Request, res: Response, next: NextFunction): void {
   if (!req.user) {
-    res.status(401).json({ error: "Authentication required" });
+    res.status(401).json({ error: 'Authentication required' });
     return;
   }
 
-  if (req.user.role !== "admin" && req.user.role !== "super_admin") {
-    res.status(403).json({ error: "Admin access required" });
+  if (req.user.role !== 'admin' && req.user.role !== 'super_admin') {
+    res.status(403).json({ error: 'Admin access required' });
     return;
   }
 
@@ -59,18 +55,14 @@ export function requireAdmin(
 /**
  * Middleware that requires super_admin role
  */
-export function requireSuperAdmin(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-): void {
+export function requireSuperAdmin(req: Request, res: Response, next: NextFunction): void {
   if (!req.user) {
-    res.status(401).json({ error: "Authentication required" });
+    res.status(401).json({ error: 'Authentication required' });
     return;
   }
 
-  if (req.user.role !== "super_admin") {
-    res.status(403).json({ error: "Super admin access required" });
+  if (req.user.role !== 'super_admin') {
+    res.status(403).json({ error: 'Super admin access required' });
     return;
   }
 

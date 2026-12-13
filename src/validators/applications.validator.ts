@@ -1,4 +1,4 @@
-import Joi from "joi";
+import Joi from 'joi';
 
 export const applicationValidators = {
   submit: Joi.object({
@@ -17,14 +17,10 @@ export const applicationValidators = {
     preferred_languages: Joi.alternatives()
       .try(Joi.string(), Joi.array().items(Joi.string()))
       .optional(),
-    status: Joi.string()
-      .valid("pending", "approved", "rejected", "inactive")
-      .optional(),
+    status: Joi.string().valid('pending', 'approved', 'rejected', 'inactive').optional(),
   }),
 
   updateStatus: Joi.object({
-    status: Joi.string()
-      .valid("pending", "approved", "rejected", "inactive")
-      .required(),
+    status: Joi.string().valid('pending', 'approved', 'rejected', 'inactive').required(),
   }),
 };

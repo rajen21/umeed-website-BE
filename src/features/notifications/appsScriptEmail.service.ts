@@ -27,9 +27,7 @@ interface AppsScriptResponse {
 
 export class AppsScriptEmailService {
   static isConfigured(): boolean {
-    return Boolean(
-      process.env.APPS_SCRIPT_URL && process.env.APPS_SCRIPT_SECRET,
-    );
+    return Boolean(process.env.APPS_SCRIPT_URL && process.env.APPS_SCRIPT_SECRET);
   }
 
   private static getConfig() {
@@ -37,7 +35,7 @@ export class AppsScriptEmailService {
     const secret = process.env.APPS_SCRIPT_SECRET;
 
     if (!url || !secret) {
-      throw new Error("Google Apps Script configuration is missing");
+      throw new Error('Google Apps Script configuration is missing');
     }
 
     return { url, secret };
@@ -56,26 +54,23 @@ export class AppsScriptEmailService {
 
     try {
       const response = await fetch(url, {
-        method: "POST",
+        method: 'POST',
         headers: {
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           secret,
           ...payload,
         }),
         signal: controller.signal,
-        redirect: "follow",
+        redirect: 'follow',
       });
 
       const responseText = await response.text();
-      console.log("Apps Script HTTP status:", response.status);
-      console.log("Apps Script final URL:", response.url);
-      console.log(
-        "Apps Script content type:",
-        response.headers.get("content-type"),
-      );
-      console.log("Apps Script response:", responseText.slice(0, 2000));
+      console.log('Apps Script HTTP status:', response.status);
+      console.log('Apps Script final URL:', response.url);
+      console.log('Apps Script content type:', response.headers.get('content-type'));
+      console.log('Apps Script response:', responseText.slice(0, 2000));
 
       let result: AppsScriptResponse;
 
@@ -95,10 +90,10 @@ export class AppsScriptEmailService {
 
       return result;
     } catch (error: any) {
-      console.error("Apps Script service failure:", error.message);
+      console.error('Apps Script service failure:', error.message);
 
-      if (error instanceof Error && error.name === "AbortError") {
-        throw new Error("Google Apps Script request timed out", {
+      if (error instanceof Error && error.name === 'AbortError') {
+        throw new Error('Google Apps Script request timed out', {
           cause: error,
         });
       }
@@ -109,11 +104,9 @@ export class AppsScriptEmailService {
     }
   }
 
-  static async sendVolunteerEmail(
-    payload: VolunteerEmailPayload,
-  ): Promise<AppsScriptResponse> {
+  static async sendVolunteerEmail(payload: VolunteerEmailPayload): Promise<AppsScriptResponse> {
     return this.postToAppsScript({
-      action: "send",
+      action: 'send',
       ...payload,
     });
   }
@@ -122,7 +115,7 @@ export class AppsScriptEmailService {
     payload: ApplicationNotificationPayload,
   ): Promise<AppsScriptResponse> {
     return this.postToAppsScript({
-      action: "notifyApplication",
+      action: 'notifyApplication',
       subject: `New Volunteer Application: ${payload.applicantName}`,
       ...payload,
     });

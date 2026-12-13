@@ -1,4 +1,4 @@
-import Joi from "joi";
+import Joi from 'joi';
 
 export const noticeValidators = {
   create: Joi.object({
@@ -6,7 +6,7 @@ export const noticeValidators = {
     description: Joi.string().optional(),
     date: Joi.string().isoDate().optional(),
     attachmentUrl: Joi.string().uri().optional(),
-    visibility: Joi.string().valid("public", "internal").optional(),
+    visibility: Joi.string().valid('public', 'internal').optional(),
   }),
 
   update: Joi.object({
@@ -14,6 +14,6 @@ export const noticeValidators = {
     description: Joi.string().optional(),
     date: Joi.string().isoDate().optional(),
     attachmentUrl: Joi.string().uri().optional(),
-    visibility: Joi.string().valid("public", "internal").optional(),
+    visibility: Joi.string().valid('public', 'internal').optional(),
   }),
 };
