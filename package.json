@@ -19,8 +19,8 @@
     "prepare": "husky",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "prettify": "prettier --write \"**/*.{js,ts,json,css,html}\"",
-    "format:check": "prettier --check .",
+    "prettify": "prettier --write \"**/*.{js,ts,json,html,yml,yaml,md}\"",
+    "format:check": "prettier --check \"**/*.{js,ts,json,html,yml,yaml,md}\"",
     "test": "jest"
   },
   "lint-staged": {

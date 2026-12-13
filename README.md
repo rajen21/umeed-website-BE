@@ -38,18 +38,18 @@ Server runs at **http://localhost:3001**
 
 ## Environment variables
 
-| Variable | Description | Required |
-|----------|-------------|----------|
-| `DATABASE_URL` | PostgreSQL connection string (`?sslmode=require` for Neon) | Yes |
-| `PORT` | Server port | No (default `3001`) |
-| `NODE_ENV` | `development` / `production` | No |
-| `FRONTEND_URL` | CORS allowed origin | No (default `http://localhost:8080`) |
-| `JWT_SECRET` | JWT signing secret | Yes |
-| `JWT_EXPIRES_IN` | Token expiry | No (default `7d`) |
-| `AWS_REGION` | S3 region for media uploads | For uploads |
-| `AWS_ACCESS_KEY_ID` | S3 access key | For uploads |
-| `AWS_SECRET_ACCESS_KEY` | S3 secret key | For uploads |
-| `AWS_S3_BUCKET_NAME` | S3 bucket name | For uploads |
+| Variable                | Description                                                | Required                             |
+| ----------------------- | ---------------------------------------------------------- | ------------------------------------ |
+| `DATABASE_URL`          | PostgreSQL connection string (`?sslmode=require` for Neon) | Yes                                  |
+| `PORT`                  | Server port                                                | No (default `3001`)                  |
+| `NODE_ENV`              | `development` / `production`                               | No                                   |
+| `FRONTEND_URL`          | CORS allowed origin                                        | No (default `http://localhost:8080`) |
+| `JWT_SECRET`            | JWT signing secret                                         | Yes                                  |
+| `JWT_EXPIRES_IN`        | Token expiry                                               | No (default `7d`)                    |
+| `AWS_REGION`            | S3 region for media uploads                                | For uploads                          |
+| `AWS_ACCESS_KEY_ID`     | S3 access key                                              | For uploads                          |
+| `AWS_SECRET_ACCESS_KEY` | S3 secret key                                              | For uploads                          |
+| `AWS_S3_BUCKET_NAME`    | S3 bucket name                                             | For uploads                          |
 
 Copy from `.env.example` and adjust.
 
@@ -70,11 +70,11 @@ npm run seed                # seed demo users
 
 **Demo accounts after seeding:**
 
-| Role | Email | Password |
-|------|-------|----------|
-| Super Admin | preet@umeed.org | admin2026 |
-| Admin | admin@umeed.org | admin2026 |
-| Volunteer | volunteer@umeed.org | volunteer2026 |
+| Role        | Email               | Password      |
+| ----------- | ------------------- | ------------- |
+| Super Admin | preet@umeed.org     | admin2026     |
+| Admin       | admin@umeed.org     | admin2026     |
+| Volunteer   | volunteer@umeed.org | volunteer2026 |
 
 ---
 
@@ -107,15 +107,15 @@ npm run seed                # seed demo users
 
 ## Scripts
 
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Start dev server with nodemon (auto-runs `prisma generate`) |
-| `npm run build` | Compile TypeScript to `dist/` |
-| `npm start` | Run production build |
-| `npm run seed` | Seed demo users + test fixtures (idempotent) |
-| `npm run seed:reset` | Full seed reset (dev only) |
-| `npm run prisma:generate` | Generate Prisma client |
-| `npm run prisma:migrate` | Create/apply migrations (dev) |
+| Command                   | Description                                                 |
+| ------------------------- | ----------------------------------------------------------- |
+| `npm run dev`             | Start dev server with nodemon (auto-runs `prisma generate`) |
+| `npm run build`           | Compile TypeScript to `dist/`                               |
+| `npm start`               | Run production build                                        |
+| `npm run seed`            | Seed demo users + test fixtures (idempotent)                |
+| `npm run seed:reset`      | Full seed reset (dev only)                                  |
+| `npm run prisma:generate` | Generate Prisma client                                      |
+| `npm run prisma:migrate`  | Create/apply migrations (dev)                               |
 
 ---
 

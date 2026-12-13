@@ -5,6 +5,7 @@ Base URL: `http://localhost:3001/api/volunteer_applications`
 ## APP-01 · Public submit application (frontend form)
 
 **Steps:**
+
 1. From website volunteer form, submit name + email + required fields
 2. Or POST `/` (no auth):
 
@@ -35,11 +36,13 @@ Base URL: `http://localhost:3001/api/volunteer_applications`
 
 **Pre:** Admin token, seed run  
 **Steps:**
+
 1. PATCH `/{id}` `{ "status": "approved" }`  
    Use ID: `00000000-0000-4000-8000-000000000051`
 2. Verify frontend triggers Apps Script email to applicant
 
 **Expected:**
+
 - `200`, status `approved`, `reviewed_by` set, `reviewed_at` set
 - Email delivery tested on **frontend** (Apps Script), not API response
 
@@ -88,6 +91,7 @@ Base URL: `http://localhost:3001/api/volunteer_applications`
 ## APP-09 · Re-seed does not duplicate fixtures
 
 **Steps:**
+
 1. `npm run seed`
 2. Count pending seed applications (should be exactly 1 with fixed email)
 3. `npm run seed` again
