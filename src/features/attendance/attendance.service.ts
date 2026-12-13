@@ -828,14 +828,13 @@ export class AttendanceService {
           markedBy,
         );
 
-        const existingStudentAttendance =
-          await tx.student_attendance.findMany({
-            where: {
-              session_id: data.sessionId,
-              student_id: { in: toAssignIds },
-            },
-            select: { id: true, student_id: true, status: true },
-          });
+        const existingStudentAttendance = await tx.student_attendance.findMany({
+          where: {
+            session_id: data.sessionId,
+            student_id: { in: toAssignIds },
+          },
+          select: { id: true, student_id: true, status: true },
+        });
 
         const existingAttendanceByStudent = new Map(
           existingStudentAttendance.map((row) => [row.student_id, row]),

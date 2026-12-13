@@ -201,7 +201,10 @@ export const attendanceValidators = {
     volunteerId: Joi.string().optional(),
     volunteer_id: Joi.string().optional(),
     studentIds: Joi.array().items(Joi.string().trim().min(1)).min(1).optional(),
-    student_ids: Joi.array().items(Joi.string().trim().min(1)).min(1).optional(),
+    student_ids: Joi.array()
+      .items(Joi.string().trim().min(1))
+      .min(1)
+      .optional(),
     sessionDate: Joi.alternatives().try(Joi.date(), Joi.string()).optional(),
     session_date: Joi.alternatives().try(Joi.date(), Joi.string()).optional(),
     subject: Joi.string().trim().max(100).allow("", null).optional(),
@@ -212,8 +215,7 @@ export const attendanceValidators = {
     const sessionId = normalizeSessionId(body);
     const volunteerId = body.volunteerId || body.volunteer_id;
     const rawStudentIds = (body.studentIds || body.student_ids) as
-      | string[]
-      | undefined;
+      string[] | undefined;
     if (
       !sessionId ||
       !volunteerId ||
