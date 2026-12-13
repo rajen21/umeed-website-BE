@@ -39,19 +39,19 @@ export class SessionsService {
       throw new Error("Session not found");
     }
 
-    const assignments = await prisma.session_assignments.findMany({
+    const assignments = await prisma.student_assignments.findMany({
       where: { session_id: id },
       include: {
-        volunteer: { select: { name: true } },
-        student: { select: { full_name: true } },
+        volunteers: { select: { name: true } },
+        students: { select: { full_name: true } },
       },
     });
 
     // Map the flattened structure needed by the client codebase
     const mappedAssignments = assignments.map((a) => ({
       ...a,
-      volunteer_name: a.volunteer?.name,
-      student_name: a.student?.full_name,
+      volunteer_name: a.volunteers?.name,
+      student_name: a.students?.full_name,
     }));
 
     return { ...session, assignments: mappedAssignments };

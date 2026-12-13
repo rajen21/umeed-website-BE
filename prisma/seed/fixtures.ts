@@ -378,12 +378,15 @@ export async function seedFixtures(prisma: PrismaClient, ctx: SeedContext) {
   });
   console.log("  [settings] site_name + student_locations (Paldi, Chandkheda)");
 
-  await prisma.session_assignments.create({
+  await prisma.student_assignments.create({
     data: {
       id: SEED.assignments.one,
       session_id: SEED.sessions.upcoming,
+      session_date: dateStr,
       volunteer_id: ctx.volunteerIds.approved,
       student_id: SEED.students.active,
+      subject: "Mathematics",
+      status: "assigned",
     },
   });
   console.log("  [assignments] 1");

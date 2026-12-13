@@ -36,6 +36,22 @@ async function ensurePresentAttendance(
   }
 }
 
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function formatStudentAssignment<
+  T extends {
+    volunteers?: { name: string | null } | null;
+    students?: { full_name: string | null } | null;
+  },
+>(row: T) {
+  return {
+    ...row,
+    volunteer: row.volunteers ?? null,
+    student: row.students ?? null,
+  };
+}
+
 export class AttendanceService {
   // ================= ALIAS HANDLERS =================
   static async getStudentAttendanceAlias(
@@ -523,25 +539,38 @@ export class AttendanceService {
 
   // ================= SESSION ASSIGNMENTS =================
   static async getSessionAssignments(sessionId: string) {
-    return await prisma.session_assignments.findMany({
+    const rows = await prisma.student_assignments.findMany({
       where: { session_id: sessionId },
       include: {
-        volunteer: { select: { name: true } },
-        student: { select: { full_name: true } },
+        volunteers: { select: { name: true } },
+        students: { select: { full_name: true } },
       },
+      orderBy: { created_at: "desc" },
     });
+    return rows.map(formatStudentAssignment);
   }
 
   static async getStudentAssigment(studentId: string) {
-    return await prisma.session_assignments.findMany({
+    const rows = await prisma.student_assignments.findMany({
       where: {
         student_id: studentId,
       },
       include: {
-        volunteer: { select: { name: true } },
-        student: { select: { full_name: true } },
+        volunteers: { select: { name: true } },
+        students: { select: { full_name: true } },
+        sessions: {
+          select: {
+            id: true,
+            title: true,
+            date: true,
+            session_date: true,
+            location: true,
+          },
+        },
       },
+      orderBy: { session_date: "desc" },
     });
+    return rows.map(formatStudentAssignment);
   }
 
   static async createSessionAssignment(
@@ -549,6 +578,11 @@ export class AttendanceService {
       sessionId: string;
       volunteerId: string;
       studentId: string;
+      sessionDate?: string | Date | null;
+      subject?: string | null;
+      topic?: string | null;
+      notes?: string | null;
+      status?: string | null;
     },
     userId?: string,
   ) {
@@ -561,10 +595,23 @@ export class AttendanceService {
     return await prisma.$transaction(async (tx) => {
       // Serialize concurrent requests per (session, volunteer) and (session, student)
       // in deterministic vol -> stu order to prevent duplicate attendance rows.
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`vol:${data.sessionId}:${data.volunteerId}`}))`;
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`stu:${data.sessionId}:${data.studentId}`}))`;
+      // Use $executeRaw so Postgres `void` return from pg_advisory_xact_lock is not deserialized.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`vol:${data.sessionId}:${data.volunteerId}`})), pg_advisory_xact_lock(hashtext(${`stu:${data.sessionId}:${data.studentId}`}))`;
 
-      const existing = await tx.session_assignments.findFirst({
+      const session = await tx.sessions.findUnique({
+        where: { id: data.sessionId },
+        select: { id: true, date: true, session_date: true },
+      });
+
+      if (!session) {
+        throw new Error("Session not found");
+      }
+
+      const resolvedSessionDate = data.sessionDate
+        ? new Date(data.sessionDate)
+        : (session.session_date ?? session.date);
+
+      const existingSamePair = await tx.student_assignments.findFirst({
         where: {
           session_id: data.sessionId,
           volunteer_id: data.volunteerId,
@@ -572,16 +619,38 @@ export class AttendanceService {
         },
       });
 
-      if (existing) {
+      if (existingSamePair) {
         throw new Error("Assignment already exists");
       }
 
-      const assignment = await tx.session_assignments.create({
+      const existingForStudentDate = await tx.student_assignments.findFirst({
+        where: {
+          student_id: data.studentId,
+          session_date: resolvedSessionDate,
+        },
+      });
+
+      if (existingForStudentDate) {
+        throw new Error(
+          "Student is already assigned to a volunteer on this session date",
+        );
+      }
+
+      const assignment = await tx.student_assignments.create({
         data: {
           id: uuidv4(),
           session_id: data.sessionId,
           volunteer_id: data.volunteerId,
           student_id: data.studentId,
+          session_date: resolvedSessionDate,
+          subject: normalizeRemark(data.subject),
+          topic: normalizeRemark(data.topic),
+          notes: normalizeRemark(data.notes),
+          status: normalizeRemark(data.status) ?? "assigned",
+        },
+        include: {
+          volunteers: { select: { name: true } },
+          students: { select: { full_name: true } },
         },
       });
 
@@ -645,12 +714,25 @@ export class AttendanceService {
           }),
       );
 
-      return assignment;
+      return formatStudentAssignment(assignment);
     });
   }
 
-  static async deleteSessionAssignment(id: string) {
-    const existing = await prisma.session_assignments.findUnique({
+  static async updateSessionAssignment(
+    id: string,
+    data: {
+      volunteerId?: string;
+      subject?: string | null;
+      topic?: string | null;
+      notes?: string | null;
+      status?: string | null;
+    },
+  ) {
+    if (!UUID_REGEX.test(id)) {
+      throw new Error("Assignment not found");
+    }
+
+    const existing = await prisma.student_assignments.findUnique({
       where: { id },
     });
 
@@ -658,7 +740,46 @@ export class AttendanceService {
       throw new Error("Assignment not found");
     }
 
-    await prisma.session_assignments.delete({ where: { id } });
+    const updated = await prisma.student_assignments.update({
+      where: { id },
+      data: {
+        ...(data.volunteerId ? { volunteer_id: data.volunteerId } : {}),
+        ...(data.subject !== undefined
+          ? { subject: normalizeRemark(data.subject) }
+          : {}),
+        ...(data.topic !== undefined
+          ? { topic: normalizeRemark(data.topic) }
+          : {}),
+        ...(data.notes !== undefined
+          ? { notes: normalizeRemark(data.notes) }
+          : {}),
+        ...(data.status !== undefined
+          ? { status: normalizeRemark(data.status) ?? "assigned" }
+          : {}),
+      },
+      include: {
+        volunteers: { select: { name: true } },
+        students: { select: { full_name: true } },
+      },
+    });
+
+    return formatStudentAssignment(updated);
+  }
+
+  static async deleteSessionAssignment(id: string) {
+    if (!UUID_REGEX.test(id)) {
+      throw new Error("Assignment not found");
+    }
+
+    const existing = await prisma.student_assignments.findUnique({
+      where: { id },
+    });
+
+    if (!existing) {
+      throw new Error("Assignment not found");
+    }
+
+    await prisma.student_assignments.delete({ where: { id } });
     return true;
   }
 }

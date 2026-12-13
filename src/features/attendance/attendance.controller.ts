@@ -277,9 +277,29 @@ export class AttendanceController {
       console.error(chalk.red("[Attendance] Create assignment error:"), error);
       if (error.message.includes("are required"))
         return res.status(400).json({ error: error.message });
-      if (error.message === "Assignment already exists")
+      if (error.message === "Session not found")
+        return res.status(404).json({ error: error.message });
+      if (
+        error.message === "Assignment already exists" ||
+        error.message.includes("already assigned")
+      )
         return res.status(409).json({ error: error.message });
       res.status(500).json({ error: "Failed to create assignment" });
+    }
+  }
+
+  static async updateSessionAssignment(req: Request, res: Response) {
+    try {
+      const assignment = await AttendanceService.updateSessionAssignment(
+        req.params.id,
+        req.body,
+      );
+      res.json(assignment);
+    } catch (error: any) {
+      console.error(chalk.red("[Attendance] Update assignment error:"), error);
+      if (error.message === "Assignment not found")
+        return res.status(404).json({ error: error.message });
+      res.status(500).json({ error: "Failed to update assignment" });
     }
   }
 
