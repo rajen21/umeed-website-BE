@@ -44,7 +44,9 @@ function resolveResourceType(mimeType: string): CloudinaryResourceType {
 }
 
 function sanitizeFolder(folder: string): string {
-  const cleaned = folder.replace(/[^a-zA-Z0-9/_-]/g, "").replace(/^\/+|\/+$/g, "");
+  const cleaned = folder
+    .replace(/[^a-zA-Z0-9/_-]/g, "")
+    .replace(/^\/+|\/+$/g, "");
   return cleaned || "umeed/uploads";
 }
 
