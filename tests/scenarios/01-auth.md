@@ -6,6 +6,7 @@ Base URL: `http://localhost:3001/api/auth`
 
 **Pre:** `npm run seed`  
 **Steps:**
+
 1. POST `/login` `{ "email": "admin@umeed.org", "password": "admin2026" }`
 2. Save `token` from response
 
@@ -78,9 +79,9 @@ Base URL: `http://localhost:3001/api/auth`
 
 ## Frontend cross-check
 
-| UI flow | Maps to |
-|---------|---------|
-| Admin login page | AUTH-01 |
-| Volunteer login | AUTH-02 |
+| UI flow               | Maps to |
+| --------------------- | ------- |
+| Admin login page      | AUTH-01 |
+| Volunteer login       | AUTH-02 |
 | Register from website | AUTH-07 |
-| Profile settings | AUTH-08 |
+| Profile settings      | AUTH-08 |

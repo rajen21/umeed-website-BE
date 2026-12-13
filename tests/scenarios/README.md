@@ -12,21 +12,21 @@ npm run dev           # API on :3001
 
 ### Seed accounts
 
-| Email | Password | Role |
-|-------|----------|------|
-| preet@umeed.org | admin2026 | super_admin |
-| admin@umeed.org | admin2026 | admin |
-| volunteer@umeed.org | volunteer2026 | volunteer (approved) |
-| pending@seed.umeed.local | volunteer2026 | volunteer (pending) |
+| Email                    | Password      | Role                 |
+| ------------------------ | ------------- | -------------------- |
+| preet@umeed.org          | admin2026     | super_admin          |
+| admin@umeed.org          | admin2026     | admin                |
+| volunteer@umeed.org      | volunteer2026 | volunteer (approved) |
+| pending@seed.umeed.local | volunteer2026 | volunteer (pending)  |
 
 ### Seed fixture IDs (stable across seed runs)
 
-| Entity | ID | Notes |
-|--------|-----|-------|
-| Pending application | `00000000-0000-4000-8000-000000000051` | Use to test approval + email |
-| Rejected application | `00000000-0000-4000-8000-000000000052` | Edge case: already rejected |
-| Active student | `00000000-0000-4000-8000-000000000031` | roll `SEED-001` |
-| Upcoming session | `00000000-0000-4000-8000-000000000041` | RSVP enabled |
+| Entity               | ID                                     | Notes                        |
+| -------------------- | -------------------------------------- | ---------------------------- |
+| Pending application  | `00000000-0000-4000-8000-000000000051` | Use to test approval + email |
+| Rejected application | `00000000-0000-4000-8000-000000000052` | Edge case: already rejected  |
+| Active student       | `00000000-0000-4000-8000-000000000031` | roll `SEED-001`              |
+| Upcoming session     | `00000000-0000-4000-8000-000000000041` | RSVP enabled                 |
 
 ### Email on approval
 
@@ -38,17 +38,17 @@ The backend only updates `status`, `reviewed_by`, and `reviewed_at`.
 
 ## Scenario index
 
-| # | File | Area |
-|---|------|------|
-| 01 | [01-auth.md](./01-auth.md) | Login, register, profile, password |
-| 02 | [02-volunteer-applications.md](./02-volunteer-applications.md) | Public form, admin review, approval email |
-| 03 | [03-volunteers-users.md](./03-volunteers-users.md) | Volunteer CRUD, user admin |
-| 04 | [04-students.md](./04-students.md) | Student CRUD, active/inactive |
-| 05 | [05-sessions-attendance.md](./05-sessions-attendance.md) | Sessions, RSVP, attendance, assignments |
-| 06 | [06-notices-events.md](./06-notices-events.md) | Notices visibility, events |
-| 07 | [07-contact-content-settings.md](./07-contact-content-settings.md) | Contact form, CMS, settings |
-| 08 | [08-media.md](./08-media.md) | S3 uploads (requires AWS creds) |
-| 09 | [09-edge-cases-errors.md](./09-edge-cases-errors.md) | Auth failures, validation, duplicates |
+| #   | File                                                               | Area                                      |
+| --- | ------------------------------------------------------------------ | ----------------------------------------- |
+| 01  | [01-auth.md](./01-auth.md)                                         | Login, register, profile, password        |
+| 02  | [02-volunteer-applications.md](./02-volunteer-applications.md)     | Public form, admin review, approval email |
+| 03  | [03-volunteers-users.md](./03-volunteers-users.md)                 | Volunteer CRUD, user admin                |
+| 04  | [04-students.md](./04-students.md)                                 | Student CRUD, active/inactive             |
+| 05  | [05-sessions-attendance.md](./05-sessions-attendance.md)           | Sessions, RSVP, attendance, assignments   |
+| 06  | [06-notices-events.md](./06-notices-events.md)                     | Notices visibility, events                |
+| 07  | [07-contact-content-settings.md](./07-contact-content-settings.md) | Contact form, CMS, settings               |
+| 08  | [08-media.md](./08-media.md)                                       | S3 uploads (requires AWS creds)           |
+| 09  | [09-edge-cases-errors.md](./09-edge-cases-errors.md)               | Auth failures, validation, duplicates     |
 
 ---
 
