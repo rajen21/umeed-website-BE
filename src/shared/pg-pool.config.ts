@@ -24,9 +24,12 @@ export function getPgPoolConfig(connectionString: string): PoolConfig {
     connectionString: normalizeConnectionString(connectionString),
     ...(isLocal ? {} : { ssl: { rejectUnauthorized: false } }),
     max: 10,
-    idleTimeoutMillis: 30000,
-    connectionTimeoutMillis: 10000,
+    // Recycle idle connections before cloud NAT/DB proxies silently drop them.
+    idleTimeoutMillis: 10000,
+    connectionTimeoutMillis: 15000,
+    query_timeout: 15000,
+    statement_timeout: 15000,
     keepAlive: true,
-    keepAliveInitialDelayMillis: 10000,
+    keepAliveInitialDelayMillis: 5000,
   };
 }
