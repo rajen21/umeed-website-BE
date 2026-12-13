@@ -1,7 +1,10 @@
 import prismaInstance from "../../db/index.js";
 const prisma = prismaInstance!;
 import { v4 as uuidv4 } from "uuid";
-import { uploadFileToS3, deleteFileFromS3 } from "../../utils/s3.js";
+import {
+  uploadFileToCloudinary,
+  deleteFileFromCloudinary,
+} from "../../utils/cloudinary.js";
 
 export class MediaService {
   static async getAllMedia(eventId?: string) {
@@ -21,15 +24,15 @@ export class MediaService {
       throw new Error("No file uploaded");
     }
 
-    const { eventId, caption } = bodyData;
+    const { eventId, caption, folder } = bodyData;
     const type = fileData.mimetype.startsWith("video/") ? "video" : "image";
 
-    // Upload directly to S3 from buffer
-    const url = await uploadFileToS3(
+    // Upload directly to Cloudinary from buffer
+    const url = await uploadFileToCloudinary(
       fileData.buffer,
       fileData.originalname,
       fileData.mimetype,
-      "uploads",
+      folder || undefined,
     );
 
     const media = await prisma.media.create({
@@ -71,13 +74,12 @@ export class MediaService {
       throw new Error("Media not found");
     }
 
-    // Delete from S3
+    // Delete from Cloudinary (skips gracefully for legacy URLs)
     if (existing.url) {
       try {
-        // Ignore any error since file might have been deleted already from S3 directly
-        await deleteFileFromS3(existing.url);
+        await deleteFileFromCloudinary(existing.url);
       } catch (err) {
-        console.warn("Could not delete file from S3:", err);
+        console.warn("Could not delete file from Cloudinary:", err);
       }
     }
 
