@@ -288,6 +288,26 @@ export class AttendanceController {
     }
   }
 
+  static async createBulkSessionAssignments(req: Request, res: Response) {
+    try {
+      const result = await AttendanceService.createBulkSessionAssignments(
+        req.body,
+        req.user?.id,
+      );
+      res.status(201).json(result);
+    } catch (error: any) {
+      console.error(
+        chalk.red("[Attendance] Bulk create assignments error:"),
+        error,
+      );
+      if (error.message.includes("are required"))
+        return res.status(400).json({ error: error.message });
+      if (error.message === "Session not found")
+        return res.status(404).json({ error: error.message });
+      res.status(500).json({ error: "Failed to create assignments" });
+    }
+  }
+
   static async updateSessionAssignment(req: Request, res: Response) {
     try {
       const assignment = await AttendanceService.updateSessionAssignment(

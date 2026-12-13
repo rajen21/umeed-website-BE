@@ -52,6 +52,58 @@ function formatStudentAssignment<
   };
 }
 
+async function resolveAssignmentSessionDate(
+  sessionId: string,
+  sessionDate?: string | Date | null,
+): Promise<Date> {
+  const session = await prisma.sessions.findUnique({
+    where: { id: sessionId },
+    select: { id: true, date: true, session_date: true },
+  });
+
+  if (!session) {
+    throw new Error("Session not found");
+  }
+
+  return sessionDate
+    ? new Date(sessionDate)
+    : (session.session_date ?? session.date);
+}
+
+async function markVolunteerPresentTx(
+  tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
+  sessionId: string,
+  volunteerId: string,
+  markedBy: string | null,
+): Promise<void> {
+  await ensurePresentAttendance(
+    () =>
+      tx.volunteer_attendance.findFirst({
+        where: { session_id: sessionId, volunteer_id: volunteerId },
+        select: { id: true, status: true },
+      }),
+    () =>
+      tx.volunteer_attendance.create({
+        data: {
+          id: uuidv4(),
+          session_id: sessionId,
+          volunteer_id: volunteerId,
+          status: AttendanceStatus.present,
+          marked_by: markedBy,
+        },
+      }),
+    (id) =>
+      tx.volunteer_attendance.update({
+        where: { id },
+        data: {
+          status: AttendanceStatus.present,
+          marked_at: new Date(),
+          marked_by: markedBy,
+        },
+      }),
+  );
+}
+
 export class AttendanceService {
   // ================= ALIAS HANDLERS =================
   static async getStudentAttendanceAlias(
@@ -591,131 +643,240 @@ export class AttendanceService {
     }
 
     const markedBy = userId ?? null;
+    const resolvedSessionDate = await resolveAssignmentSessionDate(
+      data.sessionId,
+      data.sessionDate,
+    );
 
-    return await prisma.$transaction(async (tx) => {
-      // Serialize concurrent requests per (session, volunteer) and (session, student)
-      // in deterministic vol -> stu order to prevent duplicate attendance rows.
-      // Use $executeRaw so Postgres `void` return from pg_advisory_xact_lock is not deserialized.
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`vol:${data.sessionId}:${data.volunteerId}`})), pg_advisory_xact_lock(hashtext(${`stu:${data.sessionId}:${data.studentId}`}))`;
+    return await prisma.$transaction(
+      async (tx) => {
+        // Serialize concurrent requests per (session, volunteer) and (session, student)
+        // in deterministic vol -> stu order to prevent duplicate attendance rows.
+        // Use $executeRaw so Postgres `void` return from pg_advisory_xact_lock is not deserialized.
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`vol:${data.sessionId}:${data.volunteerId}`})), pg_advisory_xact_lock(hashtext(${`stu:${data.sessionId}:${data.studentId}`}))`;
 
-      const session = await tx.sessions.findUnique({
-        where: { id: data.sessionId },
-        select: { id: true, date: true, session_date: true },
-      });
+        const existing = await tx.student_assignments.findFirst({
+          where: {
+            OR: [
+              {
+                session_id: data.sessionId,
+                volunteer_id: data.volunteerId,
+                student_id: data.studentId,
+              },
+              {
+                student_id: data.studentId,
+                session_date: resolvedSessionDate,
+              },
+            ],
+          },
+          select: { session_id: true, volunteer_id: true },
+        });
 
-      if (!session) {
-        throw new Error("Session not found");
-      }
+        if (existing) {
+          if (
+            existing.session_id === data.sessionId &&
+            existing.volunteer_id === data.volunteerId
+          ) {
+            throw new Error("Assignment already exists");
+          }
+          throw new Error(
+            "Student is already assigned to a volunteer on this session date",
+          );
+        }
 
-      const resolvedSessionDate = data.sessionDate
-        ? new Date(data.sessionDate)
-        : (session.session_date ?? session.date);
+        const assignment = await tx.student_assignments.create({
+          data: {
+            id: uuidv4(),
+            session_id: data.sessionId,
+            volunteer_id: data.volunteerId,
+            student_id: data.studentId,
+            session_date: resolvedSessionDate,
+            subject: normalizeRemark(data.subject),
+            topic: normalizeRemark(data.topic),
+            notes: normalizeRemark(data.notes),
+            status: normalizeRemark(data.status) ?? "assigned",
+          },
+          include: {
+            volunteers: { select: { name: true } },
+            students: { select: { full_name: true } },
+          },
+        });
 
-      const existingSamePair = await tx.student_assignments.findFirst({
-        where: {
-          session_id: data.sessionId,
-          volunteer_id: data.volunteerId,
-          student_id: data.studentId,
-        },
-      });
-
-      if (existingSamePair) {
-        throw new Error("Assignment already exists");
-      }
-
-      const existingForStudentDate = await tx.student_assignments.findFirst({
-        where: {
-          student_id: data.studentId,
-          session_date: resolvedSessionDate,
-        },
-      });
-
-      if (existingForStudentDate) {
-        throw new Error(
-          "Student is already assigned to a volunteer on this session date",
+        await markVolunteerPresentTx(
+          tx,
+          data.sessionId,
+          data.volunteerId,
+          markedBy,
         );
-      }
 
-      const assignment = await tx.student_assignments.create({
-        data: {
-          id: uuidv4(),
-          session_id: data.sessionId,
-          volunteer_id: data.volunteerId,
-          student_id: data.studentId,
-          session_date: resolvedSessionDate,
-          subject: normalizeRemark(data.subject),
-          topic: normalizeRemark(data.topic),
-          notes: normalizeRemark(data.notes),
-          status: normalizeRemark(data.status) ?? "assigned",
-        },
-        include: {
-          volunteers: { select: { name: true } },
-          students: { select: { full_name: true } },
-        },
-      });
+        await ensurePresentAttendance(
+          () =>
+            tx.student_attendance.findFirst({
+              where: {
+                session_id: data.sessionId,
+                student_id: data.studentId,
+              },
+              select: { id: true, status: true },
+            }),
+          () =>
+            tx.student_attendance.create({
+              data: {
+                id: uuidv4(),
+                session_id: data.sessionId,
+                student_id: data.studentId,
+                status: AttendanceStatus.present,
+                marked_by: markedBy,
+              },
+            }),
+          (id) =>
+            tx.student_attendance.update({
+              where: { id },
+              data: {
+                status: AttendanceStatus.present,
+                marked_at: new Date(),
+                marked_by: markedBy,
+              },
+            }),
+        );
 
-      await ensurePresentAttendance(
-        () =>
-          tx.volunteer_attendance.findFirst({
-            where: {
-              session_id: data.sessionId,
-              volunteer_id: data.volunteerId,
-            },
-            select: { id: true, status: true },
-          }),
-        () =>
-          tx.volunteer_attendance.create({
-            data: {
+        return formatStudentAssignment(assignment);
+      },
+      {
+        maxWait: 10000,
+        timeout: 20000,
+      },
+    );
+  }
+
+  static async createBulkSessionAssignments(
+    data: {
+      sessionId: string;
+      volunteerId: string;
+      studentIds: string[];
+      sessionDate?: string | Date | null;
+      subject?: string | null;
+      topic?: string | null;
+      notes?: string | null;
+      status?: string | null;
+    },
+    userId?: string,
+  ) {
+    if (!data.sessionId || !data.volunteerId || !data.studentIds?.length) {
+      throw new Error("Session ID, volunteer ID, and student IDs are required");
+    }
+
+    const markedBy = userId ?? null;
+    const uniqueStudentIds = Array.from(new Set(data.studentIds));
+    const resolvedSessionDate = await resolveAssignmentSessionDate(
+      data.sessionId,
+      data.sessionDate,
+    );
+
+    const subject = normalizeRemark(data.subject);
+    const topic = normalizeRemark(data.topic);
+    const notes = normalizeRemark(data.notes);
+    const status = normalizeRemark(data.status) ?? "assigned";
+
+    return await prisma.$transaction(
+      async (tx) => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`vol:${data.sessionId}:${data.volunteerId}`}))`;
+
+        const existingAssignments = await tx.student_assignments.findMany({
+          where: {
+            student_id: { in: uniqueStudentIds },
+            OR: [
+              { session_date: resolvedSessionDate },
+              {
+                session_id: data.sessionId,
+                volunteer_id: data.volunteerId,
+              },
+            ],
+          },
+          select: { student_id: true },
+        });
+
+        const alreadyAssignedIds = new Set(
+          existingAssignments.map((row) => row.student_id),
+        );
+        const toAssignIds = uniqueStudentIds.filter(
+          (id) => !alreadyAssignedIds.has(id),
+        );
+        const skipped = uniqueStudentIds.length - toAssignIds.length;
+
+        if (toAssignIds.length === 0) {
+          return { created: 0, skipped, failed: 0 };
+        }
+
+        await tx.student_assignments.createMany({
+          data: toAssignIds.map((studentId) => ({
+            id: uuidv4(),
+            session_id: data.sessionId,
+            volunteer_id: data.volunteerId,
+            student_id: studentId,
+            session_date: resolvedSessionDate,
+            subject,
+            topic,
+            notes,
+            status,
+          })),
+        });
+
+        await markVolunteerPresentTx(
+          tx,
+          data.sessionId,
+          data.volunteerId,
+          markedBy,
+        );
+
+        const existingStudentAttendance = await tx.student_attendance.findMany({
+          where: {
+            session_id: data.sessionId,
+            student_id: { in: toAssignIds },
+          },
+          select: { id: true, student_id: true, status: true },
+        });
+
+        const existingAttendanceByStudent = new Map(
+          existingStudentAttendance.map((row) => [row.student_id, row]),
+        );
+
+        const studentsToCreate = toAssignIds.filter(
+          (studentId) => !existingAttendanceByStudent.has(studentId),
+        );
+        const attendanceIdsToUpdate = existingStudentAttendance
+          .filter((row) => row.status !== AttendanceStatus.present)
+          .map((row) => row.id);
+
+        if (studentsToCreate.length > 0) {
+          await tx.student_attendance.createMany({
+            data: studentsToCreate.map((studentId) => ({
               id: uuidv4(),
               session_id: data.sessionId,
-              volunteer_id: data.volunteerId,
+              student_id: studentId,
               status: AttendanceStatus.present,
               marked_by: markedBy,
-            },
-          }),
-        (id) =>
-          tx.volunteer_attendance.update({
-            where: { id },
+            })),
+          });
+        }
+
+        if (attendanceIdsToUpdate.length > 0) {
+          await tx.student_attendance.updateMany({
+            where: { id: { in: attendanceIdsToUpdate } },
             data: {
               status: AttendanceStatus.present,
               marked_at: new Date(),
               marked_by: markedBy,
             },
-          }),
-      );
+          });
+        }
 
-      await ensurePresentAttendance(
-        () =>
-          tx.student_attendance.findFirst({
-            where: {
-              session_id: data.sessionId,
-              student_id: data.studentId,
-            },
-            select: { id: true, status: true },
-          }),
-        () =>
-          tx.student_attendance.create({
-            data: {
-              id: uuidv4(),
-              session_id: data.sessionId,
-              student_id: data.studentId,
-              status: AttendanceStatus.present,
-              marked_by: markedBy,
-            },
-          }),
-        (id) =>
-          tx.student_attendance.update({
-            where: { id },
-            data: {
-              status: AttendanceStatus.present,
-              marked_at: new Date(),
-              marked_by: markedBy,
-            },
-          }),
-      );
-
-      return formatStudentAssignment(assignment);
-    });
+        return { created: toAssignIds.length, skipped, failed: 0 };
+      },
+      {
+        maxWait: 10000,
+        timeout: 20000,
+      },
+    );
   }
 
   static async updateSessionAssignment(

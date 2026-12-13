@@ -70,6 +70,13 @@ router.post(
   validate(attendanceValidators.assignVolunteer),
   AttendanceController.createSessionAssignment,
 );
+router.post(
+  "/assignments/bulk",
+  requireAuth,
+  requireAdmin,
+  validate(attendanceValidators.assignVolunteerBulk),
+  AttendanceController.createBulkSessionAssignments,
+);
 router.patch(
   "/assignments/:id",
   requireAuth,

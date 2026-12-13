@@ -195,6 +195,49 @@ export const attendanceValidators = {
     };
   }),
 
+  assignVolunteerBulk: Joi.object({
+    sessionId: Joi.string().optional(),
+    session_id: Joi.string().optional(),
+    volunteerId: Joi.string().optional(),
+    volunteer_id: Joi.string().optional(),
+    studentIds: Joi.array().items(Joi.string().trim().min(1)).min(1).optional(),
+    student_ids: Joi.array()
+      .items(Joi.string().trim().min(1))
+      .min(1)
+      .optional(),
+    sessionDate: Joi.alternatives().try(Joi.date(), Joi.string()).optional(),
+    session_date: Joi.alternatives().try(Joi.date(), Joi.string()).optional(),
+    subject: Joi.string().trim().max(100).allow("", null).optional(),
+    topic: Joi.string().trim().max(255).allow("", null).optional(),
+    notes: Joi.string().trim().allow("", null).optional(),
+    status: Joi.string().trim().max(20).allow("", null).optional(),
+  }).custom((body, helpers) => {
+    const sessionId = normalizeSessionId(body);
+    const volunteerId = body.volunteerId || body.volunteer_id;
+    const rawStudentIds = (body.studentIds || body.student_ids) as
+      string[] | undefined;
+    if (
+      !sessionId ||
+      !volunteerId ||
+      !Array.isArray(rawStudentIds) ||
+      rawStudentIds.length === 0
+    ) {
+      return helpers.error("any.custom", {
+        message: "sessionId, volunteerId, and studentIds are required",
+      });
+    }
+    return {
+      sessionId,
+      volunteerId,
+      studentIds: Array.from(new Set(rawStudentIds)),
+      sessionDate: body.sessionDate ?? body.session_date,
+      subject: body.subject,
+      topic: body.topic,
+      notes: body.notes,
+      status: body.status,
+    };
+  }),
+
   updateAssignment: Joi.object({
     volunteerId: Joi.string().optional(),
     volunteer_id: Joi.string().optional(),
