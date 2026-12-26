@@ -12,6 +12,7 @@ const REQUIRED_FIELD_ERRORS = new Set([
   'Gender is required',
   'Address is required',
   'Occupation is required',
+  'Background is required',
   'At least one skill/subject is required',
   'At least one preferred language is required',
   'Availability is required',

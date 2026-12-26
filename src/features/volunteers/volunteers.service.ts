@@ -71,6 +71,7 @@ export class VolunteersService {
       gender,
       address,
       occupation,
+      background,
       skills,
       preferred_languages,
       preferredLanguages,
@@ -87,12 +88,19 @@ export class VolunteersService {
     const resolvedLanguages = preferred_languages ?? preferredLanguages;
     const isEmptyValue = (val: any) => (Array.isArray(val) ? val.length === 0 : !val);
 
+    const resolvedBackground =
+      typeof background === 'string' && background.trim()
+        ? background.trim()
+        : typeof occupation === 'string' && occupation.trim()
+          ? occupation.trim()
+          : '';
+
     if (!resolvedName || !email) throw new Error('Name and email are required');
     if (!resolvedPhone) throw new Error('Phone is required');
     if (age === undefined || age === null || age === '') throw new Error('Age is required');
     if (!gender) throw new Error('Gender is required');
     if (!address) throw new Error('Address is required');
-    if (!occupation) throw new Error('Occupation is required');
+    if (!resolvedBackground) throw new Error('Background is required');
     if (isEmptyValue(skills)) throw new Error('At least one skill/subject is required');
     if (isEmptyValue(resolvedLanguages))
       throw new Error('At least one preferred language is required');
@@ -114,6 +122,7 @@ export class VolunteersService {
         gender: gender || null,
         address: address || null,
         occupation: occupation || null,
+        background: resolvedBackground || null,
         skills: Array.isArray(skills) ? skills.join(',') : skills || null,
         preferred_languages: Array.isArray(resolvedLanguages)
           ? resolvedLanguages.join(',')
@@ -141,6 +150,7 @@ export class VolunteersService {
       gender,
       address,
       occupation,
+      background,
       skills,
       preferred_languages,
       preferredLanguages,
@@ -166,6 +176,7 @@ export class VolunteersService {
     if (gender !== undefined) data.gender = gender;
     if (address !== undefined) data.address = address;
     if (occupation !== undefined) data.occupation = occupation;
+    if (background !== undefined) data.background = background;
     if (skills !== undefined) data.skills = Array.isArray(skills) ? skills.join(',') : skills;
     if (resolvedLanguages !== undefined)
       data.preferred_languages = Array.isArray(resolvedLanguages)

@@ -11,6 +11,7 @@ export interface ApplicationNotificationPayload {
   applicantEmail: string;
   phone?: string | null;
   occupation?: string | null;
+  background?: string | null;
   availability?: string | null;
   skills?: string | null;
   languages?: string | null;

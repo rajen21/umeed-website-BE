@@ -61,6 +61,7 @@ export class AuthService {
           availability: volunteerApplicationDetails?.availability,
           gender: volunteerApplicationDetails?.gender,
           occupation: volunteerApplicationDetails?.occupation,
+          background: volunteerApplicationDetails?.background,
           phone: volunteerApplicationDetails?.phone,
           preferred_languages: volunteerApplicationDetails?.preferred_languages,
           skills: volunteerApplicationDetails?.skills_subjects,

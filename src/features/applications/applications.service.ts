@@ -104,6 +104,7 @@ export class ApplicationsService {
       gender,
       address,
       occupation,
+      background,
       availability,
       motivation,
       skills_subjects,
@@ -176,6 +177,14 @@ export class ApplicationsService {
       ? JSON.stringify(preferred_languages)
       : preferred_languages;
 
+    const resolvedBackground =
+      typeof background === 'string'
+        ? background.trim()
+        : typeof occupation === 'string'
+          ? occupation.trim()
+          : '';
+    const trimmedOccupation = typeof occupation === 'string' ? occupation.trim() : '';
+
     const createdApplication = await prisma.volunteer_applications.create({
       data: {
         id: uuidv4(),
@@ -185,7 +194,8 @@ export class ApplicationsService {
         age: age || null,
         gender: gender || null,
         address: address || null,
-        occupation: occupation || null,
+        occupation: trimmedOccupation || null,
+        background: resolvedBackground || null,
         availability: availability || null,
         motivation: motivation || null,
         skills_subjects: skills || null,
@@ -214,6 +224,7 @@ export class ApplicationsService {
     email: string;
     phone: string | null;
     occupation: string | null;
+    background: string | null;
     availability: string | null;
     skills_subjects: string | null;
     preferred_languages: string | null;
@@ -250,7 +261,8 @@ export class ApplicationsService {
             applicantName: application.full_name,
             applicantEmail: application.email,
             phone: application.phone,
-            occupation: application.occupation,
+            background: application.background,
+            occupation: application.occupation ?? application.background,
             availability: application.availability,
             skills,
             languages,

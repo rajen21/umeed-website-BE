@@ -12,6 +12,7 @@ model sessions {
   created_by           String?
   created_at           DateTime?              @default(now())
   updated_at           DateTime?              @default(now()) @updatedAt
+  session_assignments  session_assignments[]
   session_rsvps        session_rsvps[]
   student_assignments  student_assignments[]
   student_attendance   student_attendance[]

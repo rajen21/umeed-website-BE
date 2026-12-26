@@ -16,4 +16,5 @@ model volunteer_applications {
   reviewed_at         String?
   created_at          DateTime?       @default(now())
   updated_at          DateTime?       @default(now()) @updatedAt
+  background          String?
 }

@@ -89,6 +89,7 @@ const options: swaggerJsdoc.Options = {
             gender: { type: 'string' },
             address: { type: 'string' },
             occupation: { type: 'string' },
+            background: { type: 'string' },
             skills: { type: 'string' },
             status: { type: 'string', enum: ['pending', 'active', 'inactive'] },
             created_at: { type: 'string', format: 'date-time' },
