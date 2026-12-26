@@ -8,7 +8,8 @@ export const applicationValidators = {
     age: Joi.number().integer().optional(),
     gender: Joi.string().optional(),
     address: Joi.string().optional(),
-    occupation: Joi.string().optional(),
+    occupation: Joi.string().trim().max(150).allow('', null).optional(),
+    background: Joi.string().trim().max(150).allow('', null).optional(),
     availability: Joi.string().optional(),
     motivation: Joi.string().optional(),
     skills_subjects: Joi.alternatives()

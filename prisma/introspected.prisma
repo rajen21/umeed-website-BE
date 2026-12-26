@@ -1,0 +1,10 @@
+model session_assignments {
+  id           String     @id
+  session_id   String
+  volunteer_id String
+  student_id   String
+  created_at   DateTime?  @default(now())
+  sessions     sessions   @relation(fields: [session_id], references: [id], onDelete: Cascade)
+  students     students   @relation(fields: [student_id], references: [id], onDelete: Cascade)
+  volunteers   volunteers @relation(fields: [volunteer_id], references: [id], onDelete: Cascade)
+}

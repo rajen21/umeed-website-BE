@@ -29,7 +29,8 @@ export const volunteerValidators = {
     gender: Joi.string().trim().min(1).max(30).required(),
 
     address: Joi.string().trim().min(1).max(500).required(),
-    occupation: Joi.string().trim().min(1).max(150).required(),
+    occupation: Joi.string().trim().min(1).max(150).optional(),
+    background: Joi.string().trim().min(1).max(150).optional(),
 
     skills: Joi.alternatives()
       .try(Joi.string().min(1), Joi.array().items(Joi.string()).min(1))
@@ -63,7 +64,8 @@ export const volunteerValidators = {
   })
     .or('name', 'full_name', 'firstName')
     .or('phone', 'phoneNumber')
-    .or('preferred_languages', 'preferredLanguages'),
+    .or('preferred_languages', 'preferredLanguages')
+    .or('background', 'occupation'),
 
   update: Joi.object({
     name: Joi.string().trim().min(2).max(150).optional(),
@@ -85,7 +87,8 @@ export const volunteerValidators = {
     age: Joi.number().integer().min(1).max(120).allow(null).optional(),
     gender: Joi.string().trim().max(30).allow('').optional(),
     address: Joi.string().trim().max(500).allow('').optional(),
-    occupation: Joi.string().trim().max(150).allow('').optional(),
+    occupation: Joi.string().trim().max(150).allow('', null).optional(),
+    background: Joi.string().trim().max(150).allow('', null).optional(),
     skills: Joi.alternatives().try(Joi.string(), Joi.array().items(Joi.string())).optional(),
     interests: Joi.alternatives().try(Joi.string(), Joi.array().items(Joi.string())).optional(),
     preferred_languages: Joi.alternatives()
