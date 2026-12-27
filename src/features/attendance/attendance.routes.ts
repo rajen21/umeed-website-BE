@@ -43,6 +43,12 @@ router.post(
 );
 
 // Session Assignments
+router.get(
+  '/assignments/progress',
+  requireAuth,
+  requireAdmin,
+  AttendanceController.getStudentAssignmentProgress,
+);
 router.get('/assignments/:sessionId', requireAuth, AttendanceController.getSessionAssignments);
 
 router.get('/assignments', requireAuth, AttendanceController.getAssigmentByStudent);
@@ -50,29 +56,21 @@ router.get('/assignments', requireAuth, AttendanceController.getAssigmentByStude
 router.post(
   '/assignments',
   requireAuth,
-  requireAdmin,
   validate(attendanceValidators.assignVolunteer),
   AttendanceController.createSessionAssignment,
 );
 router.post(
   '/assignments/bulk',
   requireAuth,
-  requireAdmin,
   validate(attendanceValidators.assignVolunteerBulk),
   AttendanceController.createBulkSessionAssignments,
 );
 router.patch(
   '/assignments/:id',
   requireAuth,
-  requireAdmin,
   validate(attendanceValidators.updateAssignment),
   AttendanceController.updateSessionAssignment,
 );
-router.delete(
-  '/assignments/:id',
-  requireAuth,
-  requireAdmin,
-  AttendanceController.deleteSessionAssignment,
-);
+router.delete('/assignments/:id', requireAuth, AttendanceController.deleteSessionAssignment);
 
 export default router;
