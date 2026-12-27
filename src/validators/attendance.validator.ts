@@ -169,6 +169,7 @@ export const attendanceValidators = {
     topic: Joi.string().trim().max(255).allow('', null).optional(),
     notes: Joi.string().trim().allow('', null).optional(),
     status: Joi.string().trim().max(20).allow('', null).optional(),
+    rating: Joi.number().integer().min(1).max(5).allow(null).optional(),
   }).custom((body, helpers) => {
     const sessionId = normalizeSessionId(body);
     const volunteerId = body.volunteerId || body.volunteer_id;
@@ -187,6 +188,7 @@ export const attendanceValidators = {
       topic: body.topic,
       notes: body.notes,
       status: body.status,
+      ...(body.rating !== undefined ? { rating: body.rating } : {}),
     };
   }),
 
@@ -203,6 +205,7 @@ export const attendanceValidators = {
     topic: Joi.string().trim().max(255).allow('', null).optional(),
     notes: Joi.string().trim().allow('', null).optional(),
     status: Joi.string().trim().max(20).allow('', null).optional(),
+    rating: Joi.number().integer().min(1).max(5).allow(null).optional(),
   }).custom((body, helpers) => {
     const sessionId = normalizeSessionId(body);
     const volunteerId = body.volunteerId || body.volunteer_id;
@@ -221,6 +224,7 @@ export const attendanceValidators = {
       topic: body.topic,
       notes: body.notes,
       status: body.status,
+      ...(body.rating !== undefined ? { rating: body.rating } : {}),
     };
   }),
 
@@ -231,6 +235,7 @@ export const attendanceValidators = {
     topic: Joi.string().trim().max(255).allow('', null).optional(),
     notes: Joi.string().trim().allow('', null).optional(),
     status: Joi.string().trim().max(20).allow('', null).optional(),
+    rating: Joi.number().integer().min(1).max(5).allow(null).optional(),
   }).custom((body) => {
     const volunteerId = body.volunteerId || body.volunteer_id;
     return {
@@ -239,6 +244,7 @@ export const attendanceValidators = {
       ...(body.topic !== undefined ? { topic: body.topic } : {}),
       ...(body.notes !== undefined ? { notes: body.notes } : {}),
       ...(body.status !== undefined ? { status: body.status } : {}),
+      ...(body.rating !== undefined ? { rating: body.rating } : {}),
     };
   }),
 };

@@ -5,6 +5,56 @@ import { AttendanceStatus } from '@prisma/client';
 
 type AttendanceRow = { status: string; remark: string | null };
 
+export type AssignmentActor = {
+  id: string;
+  email: string;
+  role: string;
+};
+
+export class AssignmentForbiddenError extends Error {
+  statusCode = 403;
+
+  constructor(message: string) {
+    super(message);
+    this.name = 'AssignmentForbiddenError';
+  }
+}
+
+async function resolveActingVolunteer(
+  actor?: AssignmentActor,
+): Promise<{ id: string; status: string } | null> {
+  if (!actor) return null;
+  const role = actor.role?.toLowerCase();
+  if (role === 'admin' || role === 'super_admin') {
+    return null;
+  }
+
+  const linked = await prisma.volunteers.findFirst({
+    where: { user_id: actor.id },
+    select: { id: true, status: true },
+  });
+
+  const volunteer =
+    linked ??
+    (await prisma.volunteers.findFirst({
+      where: {
+        user_id: null,
+        email: { equals: actor.email, mode: 'insensitive' },
+      },
+      select: { id: true, status: true },
+    }));
+
+  if (!volunteer) {
+    throw new AssignmentForbiddenError('Volunteer profile not found for your account');
+  }
+
+  if (volunteer.status === 'rejected' || volunteer.status === 'inactive') {
+    throw new AssignmentForbiddenError('Your volunteer account is not active');
+  }
+
+  return volunteer;
+}
+
 function normalizeRemark(remark: string | null | undefined): string | null {
   if (remark === undefined || remark === null) return null;
   const trimmed = String(remark).trim();
@@ -49,6 +99,50 @@ function formatStudentAssignment<
     volunteer: row.volunteers ?? null,
     student: row.students ?? null,
   };
+}
+
+function roundOneDecimal(value: number): number {
+  return Math.round(value * 10) / 10;
+}
+
+type ProgressTrend = 'improving' | 'declining' | 'stable' | 'insufficient_data';
+
+function computeRatingTrend(ratings: number[]): { trend: ProgressTrend; delta: number | null } {
+  const count = ratings.length;
+  if (count < 2) {
+    return { trend: 'insufficient_data', delta: null };
+  }
+
+  if (count < 4) {
+    const earlier = ratings.slice(0, -1);
+    const earlierAvg = earlier.reduce((sum, r) => sum + r, 0) / earlier.length;
+    const latest = ratings[count - 1];
+    const delta = roundOneDecimal(latest - earlierAvg);
+    if (delta >= 0.5) return { trend: 'improving', delta };
+    if (delta <= -0.5) return { trend: 'declining', delta };
+    return { trend: 'stable', delta };
+  }
+
+  const recent = ratings.slice(-3);
+  const earlier = ratings.slice(0, -3);
+  const recentAvg = recent.reduce((sum, r) => sum + r, 0) / recent.length;
+  const earlierAvg = earlier.reduce((sum, r) => sum + r, 0) / earlier.length;
+  const delta = roundOneDecimal(recentAvg - earlierAvg);
+
+  if (delta >= 0.4) return { trend: 'improving', delta };
+  if (delta <= -0.4) return { trend: 'declining', delta };
+  return { trend: 'stable', delta };
+}
+
+export interface StudentProgressFilters {
+  search?: string;
+  classGrade?: string;
+  locationCode?: string;
+  subject?: string;
+  trend?: string;
+  ratingBand?: string;
+  dateFrom?: string;
+  dateTo?: string;
 }
 
 async function resolveAssignmentSessionDate(
@@ -577,6 +671,221 @@ export class AttendanceService {
   }
 
   // ================= SESSION ASSIGNMENTS =================
+  static async getStudentAssignmentProgress(filters: StudentProgressFilters = {}) {
+    const assignmentWhere: any = {};
+
+    if (filters.dateFrom || filters.dateTo) {
+      assignmentWhere.session_date = {};
+      if (filters.dateFrom) {
+        const from = new Date(filters.dateFrom);
+        if (!Number.isNaN(from.getTime())) assignmentWhere.session_date.gte = from;
+      }
+      if (filters.dateTo) {
+        const to = new Date(filters.dateTo);
+        if (!Number.isNaN(to.getTime())) assignmentWhere.session_date.lte = to;
+      }
+    }
+
+    if (filters.subject && filters.subject !== 'all') {
+      assignmentWhere.subject = { equals: filters.subject.trim(), mode: 'insensitive' };
+    }
+
+    const [students, assignments] = await Promise.all([
+      prisma.students.findMany({
+        where: { status: 'active' },
+        select: {
+          id: true,
+          full_name: true,
+          roll_number: true,
+          class_grade: true,
+          location_code: true,
+          image_url: true,
+          status: true,
+        },
+        orderBy: { full_name: 'asc' },
+      }),
+      prisma.student_assignments.findMany({
+        where: assignmentWhere,
+        include: {
+          volunteers: { select: { id: true, name: true } },
+          sessions: { select: { id: true, title: true, session_date: true, location: true } },
+        },
+        orderBy: [{ session_date: 'asc' }, { created_at: 'asc' }],
+      }),
+    ]);
+
+    const assignmentsByStudent = new Map<string, typeof assignments>();
+    const subjectSet = new Set<string>();
+
+    for (const item of assignments) {
+      const subjectLabel = normalizeRemark(item.subject);
+      if (subjectLabel) subjectSet.add(subjectLabel);
+
+      const list = assignmentsByStudent.get(item.student_id) ?? [];
+      list.push(item);
+      assignmentsByStudent.set(item.student_id, list);
+    }
+
+    const classSet = new Set<string>();
+    const locationSet = new Set<string>();
+
+    const allProgress = students.map((student) => {
+      if (student.class_grade) classSet.add(student.class_grade);
+      if (student.location_code) locationSet.add(student.location_code);
+
+      const studentAssignments = assignmentsByStudent.get(student.id) ?? [];
+      const rated = studentAssignments.filter(
+        (a): a is typeof a & { rating: number } =>
+          typeof a.rating === 'number' && a.rating >= 1 && a.rating <= 5,
+      );
+
+      const ratings = rated.map((a) => a.rating);
+      const ratedCount = ratings.length;
+      const averageRating =
+        ratedCount > 0
+          ? roundOneDecimal(ratings.reduce((sum, val) => sum + val, 0) / ratedCount)
+          : null;
+      const latestRating = ratedCount > 0 ? ratings[ratedCount - 1] : null;
+      const previousRating = ratedCount > 1 ? ratings[ratedCount - 2] : null;
+      const { trend, delta } = computeRatingTrend(ratings);
+
+      const needsAttention =
+        ratedCount > 0 &&
+        (trend === 'declining' ||
+          (averageRating !== null && averageRating <= 2.5) ||
+          (latestRating !== null && latestRating <= 2));
+
+      const subjectBuckets = new Map<string, number[]>();
+      for (const item of rated) {
+        const key = normalizeRemark(item.subject) ?? 'General';
+        const bucket = subjectBuckets.get(key) ?? [];
+        bucket.push(item.rating);
+        subjectBuckets.set(key, bucket);
+      }
+
+      const subjectBreakdown = Array.from(subjectBuckets.entries())
+        .map(([subject, scores]) => ({
+          subject,
+          averageRating: roundOneDecimal(scores.reduce((s, r) => s + r, 0) / scores.length),
+          latestRating: scores[scores.length - 1],
+          count: scores.length,
+        }))
+        .sort((a, b) => a.averageRating - b.averageRating);
+
+      const history = studentAssignments.map((a) => ({
+        id: a.id,
+        sessionId: a.session_id,
+        sessionTitle: a.sessions?.title ?? null,
+        sessionDate: a.session_date.toISOString().slice(0, 10),
+        location: a.sessions?.location ?? null,
+        volunteerId: a.volunteer_id,
+        volunteerName: a.volunteers?.name ?? 'Unknown Volunteer',
+        subject: a.subject ?? null,
+        topic: a.topic ?? null,
+        notes: a.notes ?? null,
+        status: a.status ?? 'assigned',
+        rating: a.rating ?? null,
+      }));
+
+      return {
+        studentId: student.id,
+        fullName: student.full_name,
+        rollNumber: student.roll_number,
+        classGrade: student.class_grade,
+        locationCode: student.location_code,
+        imageUrl: student.image_url,
+        totalAssignments: studentAssignments.length,
+        ratedCount,
+        averageRating,
+        latestRating,
+        previousRating,
+        delta,
+        trend,
+        needsAttention,
+        weakestSubject: subjectBreakdown[0] ?? null,
+        strongestSubject:
+          subjectBreakdown.length > 0 ? subjectBreakdown[subjectBreakdown.length - 1] : null,
+        subjectBreakdown,
+        history,
+      };
+    });
+
+    const filtered = allProgress.filter((item) => {
+      if (filters.search) {
+        const q = filters.search.trim().toLowerCase();
+        const matchesName = item.fullName.toLowerCase().includes(q);
+        const matchesRoll = (item.rollNumber ?? '').toLowerCase().includes(q);
+        if (!matchesName && !matchesRoll) return false;
+      }
+
+      if (filters.classGrade && filters.classGrade !== 'all') {
+        if ((item.classGrade ?? '') !== filters.classGrade) return false;
+      }
+
+      if (filters.locationCode && filters.locationCode !== 'all') {
+        if ((item.locationCode ?? '') !== filters.locationCode) return false;
+      }
+
+      if (filters.subject && filters.subject !== 'all' && item.totalAssignments === 0) {
+        return false;
+      }
+
+      if (filters.trend && filters.trend !== 'all') {
+        if (filters.trend === 'needs_attention') {
+          if (!item.needsAttention) return false;
+        } else if (item.trend !== filters.trend) {
+          return false;
+        }
+      }
+
+      if (filters.ratingBand && filters.ratingBand !== 'all') {
+        if (filters.ratingBand === 'unrated') {
+          if (item.ratedCount > 0) return false;
+        } else if (item.averageRating === null) {
+          return false;
+        } else if (filters.ratingBand === 'high' && item.averageRating < 4) {
+          return false;
+        } else if (
+          filters.ratingBand === 'medium' &&
+          (item.averageRating < 3 || item.averageRating >= 4)
+        ) {
+          return false;
+        } else if (filters.ratingBand === 'low' && item.averageRating >= 3) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+
+    const ratedStudents = allProgress.filter((s) => s.averageRating !== null);
+    const overallAverageRating =
+      ratedStudents.length > 0
+        ? roundOneDecimal(
+            ratedStudents.reduce((sum, s) => sum + (s.averageRating ?? 0), 0) /
+              ratedStudents.length,
+          )
+        : null;
+
+    return {
+      summary: {
+        totalStudents: allProgress.length,
+        ratedStudentsCount: ratedStudents.length,
+        overallAverageRating,
+        improvingCount: allProgress.filter((s) => s.trend === 'improving').length,
+        decliningCount: allProgress.filter((s) => s.trend === 'declining').length,
+        needsAttentionCount: allProgress.filter((s) => s.needsAttention).length,
+        totalRatedSessions: allProgress.reduce((sum, s) => sum + s.ratedCount, 0),
+      },
+      filterOptions: {
+        subjects: Array.from(subjectSet).sort((a, b) => a.localeCompare(b)),
+        classes: Array.from(classSet).sort((a, b) => a.localeCompare(b)),
+        locations: Array.from(locationSet).sort((a, b) => a.localeCompare(b)),
+      },
+      students: filtered,
+    };
+  }
+
   static async getSessionAssignments(sessionId: string) {
     const rows = await prisma.student_assignments.findMany({
       where: { session_id: sessionId },
@@ -622,14 +931,20 @@ export class AttendanceService {
       topic?: string | null;
       notes?: string | null;
       status?: string | null;
+      rating?: number | null;
     },
-    userId?: string,
+    actor?: AssignmentActor,
   ) {
     if (!data.sessionId || !data.volunteerId || !data.studentId) {
       throw new Error('Session ID, volunteer ID, and student ID are required');
     }
 
-    const markedBy = userId ?? null;
+    const actingVolunteer = await resolveActingVolunteer(actor);
+    if (actingVolunteer && data.volunteerId !== actingVolunteer.id) {
+      throw new AssignmentForbiddenError('Volunteers can only assign students to themselves');
+    }
+
+    const markedBy = actor?.id ?? null;
     const resolvedSessionDate = await resolveAssignmentSessionDate(
       data.sessionId,
       data.sessionDate,
@@ -680,6 +995,7 @@ export class AttendanceService {
             topic: normalizeRemark(data.topic),
             notes: normalizeRemark(data.notes),
             status: normalizeRemark(data.status) ?? 'assigned',
+            rating: data.rating ?? null,
           },
           include: {
             volunteers: { select: { name: true } },
@@ -738,14 +1054,20 @@ export class AttendanceService {
       topic?: string | null;
       notes?: string | null;
       status?: string | null;
+      rating?: number | null;
     },
-    userId?: string,
+    actor?: AssignmentActor,
   ) {
     if (!data.sessionId || !data.volunteerId || !data.studentIds?.length) {
       throw new Error('Session ID, volunteer ID, and student IDs are required');
     }
 
-    const markedBy = userId ?? null;
+    const actingVolunteer = await resolveActingVolunteer(actor);
+    if (actingVolunteer && data.volunteerId !== actingVolunteer.id) {
+      throw new AssignmentForbiddenError('Volunteers can only assign students to themselves');
+    }
+
+    const markedBy = actor?.id ?? null;
     const uniqueStudentIds = Array.from(new Set(data.studentIds));
     const resolvedSessionDate = await resolveAssignmentSessionDate(
       data.sessionId,
@@ -756,6 +1078,7 @@ export class AttendanceService {
     const topic = normalizeRemark(data.topic);
     const notes = normalizeRemark(data.notes);
     const status = normalizeRemark(data.status) ?? 'assigned';
+    const rating = data.rating ?? null;
 
     return await prisma.$transaction(
       async (tx) => {
@@ -794,6 +1117,7 @@ export class AttendanceService {
             topic,
             notes,
             status,
+            rating,
           })),
         });
 
@@ -858,7 +1182,9 @@ export class AttendanceService {
       topic?: string | null;
       notes?: string | null;
       status?: string | null;
+      rating?: number | null;
     },
+    actor?: AssignmentActor,
   ) {
     if (!UUID_REGEX.test(id)) {
       throw new Error('Assignment not found');
@@ -872,6 +1198,16 @@ export class AttendanceService {
       throw new Error('Assignment not found');
     }
 
+    const actingVolunteer = await resolveActingVolunteer(actor);
+    if (actingVolunteer) {
+      if (existing.volunteer_id !== actingVolunteer.id) {
+        throw new AssignmentForbiddenError('You can only modify your own assignments');
+      }
+      if (data.volunteerId && data.volunteerId !== actingVolunteer.id) {
+        throw new AssignmentForbiddenError('Volunteers can only assign students to themselves');
+      }
+    }
+
     const updated = await prisma.student_assignments.update({
       where: { id },
       data: {
@@ -882,6 +1218,7 @@ export class AttendanceService {
         ...(data.status !== undefined
           ? { status: normalizeRemark(data.status) ?? 'assigned' }
           : {}),
+        ...(data.rating !== undefined ? { rating: data.rating } : {}),
       },
       include: {
         volunteers: { select: { name: true } },
@@ -892,7 +1229,7 @@ export class AttendanceService {
     return formatStudentAssignment(updated);
   }
 
-  static async deleteSessionAssignment(id: string) {
+  static async deleteSessionAssignment(id: string, actor?: AssignmentActor) {
     if (!UUID_REGEX.test(id)) {
       throw new Error('Assignment not found');
     }
@@ -903,6 +1240,11 @@ export class AttendanceService {
 
     if (!existing) {
       throw new Error('Assignment not found');
+    }
+
+    const actingVolunteer = await resolveActingVolunteer(actor);
+    if (actingVolunteer && existing.volunteer_id !== actingVolunteer.id) {
+      throw new AssignmentForbiddenError('You can only remove your own assignments');
     }
 
     await prisma.student_assignments.delete({ where: { id } });

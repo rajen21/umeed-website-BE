@@ -1,6 +1,6 @@
 import chalk from 'chalk';
 import { Request, Response } from 'express';
-import { AttendanceService } from './attendance.service.js';
+import { AssignmentForbiddenError, AttendanceService } from './attendance.service.js';
 import { attendanceValidators } from '../../validators/attendance.validator.js';
 
 function prismaErrorMessage(error: unknown): string | null {
@@ -195,6 +195,26 @@ export class AttendanceController {
   }
 
   // ================= SESSION ASSIGNMENTS =================
+  static async getStudentAssignmentProgress(req: Request, res: Response) {
+    try {
+      const result = await AttendanceService.getStudentAssignmentProgress({
+        search: typeof req.query.search === 'string' ? req.query.search : undefined,
+        classGrade: typeof req.query.classGrade === 'string' ? req.query.classGrade : undefined,
+        locationCode:
+          typeof req.query.locationCode === 'string' ? req.query.locationCode : undefined,
+        subject: typeof req.query.subject === 'string' ? req.query.subject : undefined,
+        trend: typeof req.query.trend === 'string' ? req.query.trend : undefined,
+        ratingBand: typeof req.query.ratingBand === 'string' ? req.query.ratingBand : undefined,
+        dateFrom: typeof req.query.dateFrom === 'string' ? req.query.dateFrom : undefined,
+        dateTo: typeof req.query.dateTo === 'string' ? req.query.dateTo : undefined,
+      });
+      res.json(result);
+    } catch (error) {
+      console.error(chalk.red('[Attendance] Get student progress error:'), error);
+      res.status(500).json({ error: 'Failed to get student assignment progress' });
+    }
+  }
+
   static async getSessionAssignments(req: Request, res: Response) {
     try {
       const assignments = await AttendanceService.getSessionAssignments(req.params.sessionId);
@@ -222,10 +242,12 @@ export class AttendanceController {
 
   static async createSessionAssignment(req: Request, res: Response) {
     try {
-      const assignment = await AttendanceService.createSessionAssignment(req.body, req.user?.id);
+      const assignment = await AttendanceService.createSessionAssignment(req.body, req.user);
       res.status(201).json(assignment);
     } catch (error: any) {
       console.error(chalk.red('[Attendance] Create assignment error:'), error);
+      if (error instanceof AssignmentForbiddenError || error?.statusCode === 403)
+        return res.status(403).json({ error: error.message });
       if (error.message.includes('are required'))
         return res.status(400).json({ error: error.message });
       if (error.message === 'Session not found')
@@ -241,10 +263,12 @@ export class AttendanceController {
 
   static async createBulkSessionAssignments(req: Request, res: Response) {
     try {
-      const result = await AttendanceService.createBulkSessionAssignments(req.body, req.user?.id);
+      const result = await AttendanceService.createBulkSessionAssignments(req.body, req.user);
       res.status(201).json(result);
     } catch (error: any) {
       console.error(chalk.red('[Attendance] Bulk create assignments error:'), error);
+      if (error instanceof AssignmentForbiddenError || error?.statusCode === 403)
+        return res.status(403).json({ error: error.message });
       if (error.message.includes('are required'))
         return res.status(400).json({ error: error.message });
       if (error.message === 'Session not found')
@@ -255,10 +279,16 @@ export class AttendanceController {
 
   static async updateSessionAssignment(req: Request, res: Response) {
     try {
-      const assignment = await AttendanceService.updateSessionAssignment(req.params.id, req.body);
+      const assignment = await AttendanceService.updateSessionAssignment(
+        req.params.id,
+        req.body,
+        req.user,
+      );
       res.json(assignment);
     } catch (error: any) {
       console.error(chalk.red('[Attendance] Update assignment error:'), error);
+      if (error instanceof AssignmentForbiddenError || error?.statusCode === 403)
+        return res.status(403).json({ error: error.message });
       if (error.message === 'Assignment not found')
         return res.status(404).json({ error: error.message });
       res.status(500).json({ error: 'Failed to update assignment' });
@@ -267,10 +297,12 @@ export class AttendanceController {
 
   static async deleteSessionAssignment(req: Request, res: Response) {
     try {
-      await AttendanceService.deleteSessionAssignment(req.params.id);
+      await AttendanceService.deleteSessionAssignment(req.params.id, req.user);
       res.json({ message: 'Assignment deleted successfully' });
     } catch (error: any) {
       console.error(chalk.red('[Attendance] Delete assignment error:'), error);
+      if (error instanceof AssignmentForbiddenError || error?.statusCode === 403)
+        return res.status(403).json({ error: error.message });
       if (error.message === 'Assignment not found')
         return res.status(404).json({ error: error.message });
       res.status(500).json({ error: 'Failed to delete assignment' });
