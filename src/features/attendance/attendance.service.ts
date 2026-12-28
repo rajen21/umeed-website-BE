@@ -31,10 +31,7 @@ async function resolveActingVolunteer(
 
   const matches = await prisma.volunteers.findMany({
     where: {
-      OR: [
-        { user_id: actor.id },
-        { email: { equals: actor.email, mode: 'insensitive' } },
-      ],
+      OR: [{ user_id: actor.id }, { email: { equals: actor.email, mode: 'insensitive' } }],
     },
     select: { id: true, status: true, user_id: true },
     orderBy: { created_at: 'desc' },
@@ -44,16 +41,13 @@ async function resolveActingVolunteer(
     throw new AssignmentForbiddenError('Volunteer profile not found for your account');
   }
 
-  const activeMatches = matches.filter(
-    (v) => v.status !== 'rejected' && v.status !== 'inactive',
-  );
+  const activeMatches = matches.filter((v) => v.status !== 'rejected' && v.status !== 'inactive');
 
   if (activeMatches.length === 0) {
     throw new AssignmentForbiddenError('Your volunteer account is not active');
   }
 
-  const primary =
-    activeMatches.find((v) => v.user_id === actor.id) ?? activeMatches[0];
+  const primary = activeMatches.find((v) => v.user_id === actor.id) ?? activeMatches[0];
 
   return {
     id: primary.id,
@@ -898,9 +892,7 @@ export class AttendanceService {
     const rows = await prisma.student_assignments.findMany({
       where: {
         session_id: sessionId,
-        ...(actingVolunteer
-          ? { volunteer_id: { in: Array.from(actingVolunteer.ownedIds) } }
-          : {}),
+        ...(actingVolunteer ? { volunteer_id: { in: Array.from(actingVolunteer.ownedIds) } } : {}),
       },
       include: {
         volunteers: { select: { name: true } },
@@ -916,9 +908,7 @@ export class AttendanceService {
     const rows = await prisma.student_assignments.findMany({
       where: {
         student_id: studentId,
-        ...(actingVolunteer
-          ? { volunteer_id: { in: Array.from(actingVolunteer.ownedIds) } }
-          : {}),
+        ...(actingVolunteer ? { volunteer_id: { in: Array.from(actingVolunteer.ownedIds) } } : {}),
       },
       include: {
         volunteers: { select: { name: true } },
